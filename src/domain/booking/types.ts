@@ -60,6 +60,16 @@ export interface DayAvailability {
   slotCount: number;
 }
 
+/** Une journée du sélecteur : ses créneaux, et de quoi expliquer leur absence. */
+export interface CalendarDay {
+  date: LocalDate;
+  /** Faux un jour de fermeture, habituelle ou exceptionnelle. */
+  isOpen: boolean;
+  /** Coiffeurs qualifiés qui travaillent ce jour-là, complets ou non. */
+  presentIds: string[];
+  slots: Slot[];
+}
+
 export type SlotRefusal =
   | "unknown_stylist"
   | "not_qualified"

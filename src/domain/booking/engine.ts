@@ -21,6 +21,7 @@ import { contains, intersect, merge, overlaps, subtract, type Interval } from ".
 import type {
   BookingChannel,
   BookingRules,
+  CalendarDay,
   DayAvailability,
   SalonPlanning,
   Slot,
@@ -159,6 +160,32 @@ export function computeAvailability(
     days.push({ date, slotCount: computeDaySlots(planning, request, date, now).length });
   }
   return days;
+}
+
+/**
+ * Toutes les journées réservables, d'aujourd'hui à l'horizon, avec leurs
+ * créneaux. Un jour sans créneau dit s'il est fermé, sans coiffeur ou complet.
+ */
+export function computeCalendar(
+  planning: SalonPlanning,
+  request: SlotRequest,
+  now: Date,
+): CalendarDay[] {
+  const { rules } = planning;
+  const today = localDateOf(now, rules.timeZone);
+  const team = eligibleStylists(planning, request);
+  return Array.from({ length: rules.horizonDays + 1 }, (_, index) => {
+    const date = addDays(today, index);
+    const opening = rangesOn(date, planning.openingHours, rules.timeZone);
+    return {
+      date,
+      isOpen: subtract(opening, planning.closures).length > 0,
+      presentIds: team
+        .filter((stylist) => presentIntervals(planning, stylist, date).length > 0)
+        .map((stylist) => stylist.id),
+      slots: computeDaySlots(planning, request, date, now),
+    };
+  });
 }
 
 /** Premier créneau à partir d'une date, ou `null` jusqu'à l'horizon. */

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bookedMinutes,
   computeAvailability,
+  computeCalendar,
   computeDaySlots,
   findNextSlot,
   findRefusal,
@@ -474,5 +475,30 @@ describe("motif de refus", () => {
       }
       expect(slots.every((slot) => slot.start.getTime() % (15 * MINUTE) === 0)).toBe(true);
     }
+  });
+});
+
+describe("calendrier", () => {
+  it("couvre tout l'horizon et explique les jours sans créneau", () => {
+    const sunday = addDays(TUESDAY, 5);
+    const salon = planning({
+      rules: { horizonDays: 10 },
+      openingHours: everyDay(["9", "19"]).filter((range) => range.weekday !== 7),
+      closures: [between(addDays(TUESDAY, 1), "0", "24")],
+      stylists: [
+        stylist("ines", { appointments: [between(TUESDAY, "9", "12")] }),
+        stylist("malo", { absences: [between(TUESDAY, "0", "24")], position: 1 }),
+      ],
+    });
+    const days = computeCalendar(salon, request(), NOW);
+    const on = (date: string) => days.find((day) => day.date === date);
+
+    expect(days).toHaveLength(11);
+    expect(days[0].date).toBe("2027-01-09");
+    // Complet : Inès travaille, sans un trou. Malo est absent.
+    expect(on(TUESDAY)).toMatchObject({ isOpen: true, presentIds: ["ines"], slots: [] });
+    expect(on(addDays(TUESDAY, 1))).toMatchObject({ isOpen: false, presentIds: [] });
+    expect(on(sunday)?.isOpen).toBe(false);
+    expect(on(addDays(TUESDAY, 2))?.slots[0].stylistIds).toEqual(["ines", "malo"]);
   });
 });
