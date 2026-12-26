@@ -45,7 +45,13 @@ async function Confirmation({
         {customer.email && (
           <>
             {" "}
-            La confirmation est envoyée à <span className="break-words">{customer.email}</span>.
+            {env().DEMO_MODE ? (
+              "En démonstration, aucun courriel ne part\u00a0: le vôtre se lit plus bas."
+            ) : (
+              <>
+                La confirmation est envoyée à <span className="break-words">{customer.email}</span>.
+              </>
+            )}
           </>
         )}
       </p>
@@ -84,7 +90,7 @@ async function Confirmation({
             <Button asChild variant="ghost">
               <Link href={`/rendez-vous/${token}/courriel`}>
                 <Mail aria-hidden />
-                Voir le courriel envoyé
+                Lire le courriel
               </Link>
             </Button>
           )}

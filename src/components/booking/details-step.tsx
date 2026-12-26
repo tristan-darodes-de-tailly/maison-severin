@@ -24,6 +24,7 @@ interface DetailsStepProps {
   message?: string;
   errors?: Record<string, string>;
   cancellationLimitMinutes: number;
+  isDemo: boolean;
 }
 
 /** Coordonnées. Le bouton d'envoi est dans le récapitulatif, relié par `id`. */
@@ -37,6 +38,7 @@ export function DetailsStep({
   message,
   errors,
   cancellationLimitMinutes,
+  isDemo,
 }: DetailsStepProps) {
   const account = use(accountPromise);
   const form = useFocusFirstError(errors);
@@ -83,6 +85,12 @@ export function DetailsStep({
               Connectez-vous
             </Link>
           </p>
+          {isDemo && (
+            <Alert>
+              Démonstration&nbsp;: inventez vos coordonnées. Les autres visiteurs peuvent les lire
+              dans l’espace salon, et aucun courriel ne part.
+            </Alert>
+          )}
           <div className="grid gap-5 sm:grid-cols-2">
             <TextField label="Prénom" autoComplete="given-name" {...field("firstName")} />
             <TextField label="Nom" autoComplete="family-name" {...field("lastName")} />

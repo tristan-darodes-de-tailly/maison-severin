@@ -38,7 +38,7 @@ test("réservation complète sans compte, depuis l'accueil", async ({ page }) =>
   const stamp = `T${time.replace(":", "")}00`;
   expect(await file.text()).toMatch(new RegExp(`DTSTART;TZID=Europe/Paris:\\d{8}${stamp}`));
 
-  await page.getByRole("link", { name: "Voir le courriel envoyé" }).click();
+  await page.getByRole("link", { name: "Lire le courriel" }).click();
   await expect(page.getByText(JEANNE.Courriel)).toBeVisible();
   const email = page.frameLocator("iframe");
   await expect(email.getByRole("heading", { name: "C’est noté." })).toBeVisible();

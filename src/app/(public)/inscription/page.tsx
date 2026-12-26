@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { SignUpForm } from "@/components/account/sign-up-form";
+import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { loginPathFor, LOGIN_PATH, safeNextPath } from "@/lib/auth-routes";
+import { env } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Créer un compte" };
 
@@ -31,6 +33,12 @@ async function Form({ searchParams }: Pick<PageProps<"/inscription">, "searchPar
   const next = safeNextPath((await searchParams).suite);
   return (
     <>
+      {env().DEMO_MODE && (
+        <Alert className="mb-6">
+          Démonstration&nbsp;: inventez vos coordonnées. Les autres visiteurs peuvent les lire dans
+          l’espace salon, et le compte disparaît à la prochaine remise à zéro.
+        </Alert>
+      )}
       <SignUpForm next={next} />
       <p className="mt-6 text-muted">
         Déjà un compte&nbsp;?{" "}

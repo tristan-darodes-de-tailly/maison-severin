@@ -50,13 +50,14 @@ interface BookingFlowProps {
   team: FlowStylist[];
   salon: FlowSalon;
   account: Promise<BookingAccount | null>;
+  isDemo: boolean;
 }
 
 /**
  * Parcours de réservation. Tous les choix sont lus dans l'adresse ; seules les
  * coordonnées saisies restent en mémoire, puisqu'un lien se partage.
  */
-export function BookingFlow({ catalogue, team, salon, account }: BookingFlowProps) {
+export function BookingFlow({ catalogue, team, salon, account, isDemo }: BookingFlowProps) {
   // Le routeur relit l'adresse dans une transition ; la version optimiste fait
   // réagir les cases et les boutons au moment même du toucher.
   const [query, setQuery] = useOptimistic(useSearchParams().toString());
@@ -254,6 +255,7 @@ export function BookingFlow({ catalogue, team, salon, account }: BookingFlowProp
                 message={form.message}
                 errors={form.errors}
                 cancellationLimitMinutes={salon.cancellationLimitMinutes}
+                isDemo={isDemo}
               />
             </Suspense>
           )}

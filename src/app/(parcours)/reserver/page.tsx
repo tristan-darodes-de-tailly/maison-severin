@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BookingFlow, BookingFlowFallback } from "@/components/booking/booking-flow";
+import { env } from "@/lib/env";
 import { getBookingAccount } from "@/server/account/profile";
 import { getCatalogue, getSalon, getTeam } from "@/server/salon/public-data";
 
@@ -26,6 +27,7 @@ export default async function BookingPage() {
             services: services.filter(({ id }) => serviceIds.includes(id)).map((service) => service.slug),
           }))}
           salon={{ phone, slotStepMinutes, cancellationLimitMinutes }}
+          isDemo={env().DEMO_MODE}
           // Lu en parallèle, attendu seulement à la dernière étape.
           account={getBookingAccount()}
         />
