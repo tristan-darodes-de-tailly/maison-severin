@@ -1,0 +1,22 @@
+# Base PostgreSQL locale. `docker compose up -d` ou `podman compose up -d`.
+services:
+  db:
+    image: docker.io/library/postgres:17-alpine
+    container_name: demos-rdv-pg
+    environment:
+      POSTGRES_USER: rdv
+      POSTGRES_PASSWORD: rdv_local_dev
+      POSTGRES_DB: rdv
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - demos-rdv-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rdv -d rdv"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  demos-rdv-pgdata:
+    name: demos-rdv-pgdata
