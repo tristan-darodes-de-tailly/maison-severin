@@ -136,6 +136,9 @@ describe("signalements", () => {
     expect(markOf(agenda(), misplaced, NOW.getTime())).toBe("to_replace");
     expect(markOf(agenda(), appointment(), NOW.getTime())).toBeNull();
   });
+  it("signale une prestation retirée au coiffeur", () => {
+    expect(markOf(agenda(), appointment({ stylistId: "malo" }), NOW.getTime())).toBe("to_replace");
+  });
 });
 
 describe("saisie d'une heure", () => {

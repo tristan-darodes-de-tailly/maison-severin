@@ -107,8 +107,8 @@ export function AppointmentPanel({
 
           {mark === "to_replace" && (
             <p className="-mt-2 text-sm">
-              Ce rendez-vous ne tient plus dans les horaires ou les congés du coiffeur. Déplacez-le,
-              ou appelez le client.
+              Ce rendez-vous ne correspond plus aux horaires, aux congés ou aux prestations du
+              coiffeur. Déplacez-le, ou appelez le client.
             </p>
           )}
 

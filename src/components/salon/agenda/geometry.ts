@@ -205,7 +205,7 @@ export function refusalOf(
 export type AppointmentMark =
   /** Terminé sans avoir été pointé. */
   | "to_check"
-  /** Ne tient plus dans les horaires ou les congés. */
+  /** Ne tient plus dans les horaires, les congés ou les prestations du coiffeur. */
   | "to_replace";
 
 export function markOf(
@@ -216,10 +216,13 @@ export function markOf(
   if (appointment.status !== "confirmed") return null;
   if (appointment.end <= now) return "to_check";
   if (appointment.start <= now) return null;
-  const serviceIds = appointment.lines.map((line) => line.serviceId);
-  const planning = withKeptSkills(data.planning, appointment.stylistId, serviceIds);
+  // Une prestation supprimée ne peut plus être vérifiée.
+  const serviceIds = appointment.lines
+    .map((line) => line.serviceId)
+    .filter((id) => !id.startsWith("retired:"));
+  if (serviceIds.length === 0) return null;
   const placed = { ...appointment, serviceIds };
-  return findMisplacement(planning, placed, new Date(now)) ? "to_replace" : null;
+  return findMisplacement(data.planning, placed, new Date(now)) ? "to_replace" : null;
 }
 
 /** Rendez-vous qui occupe une plage, pour nommer le conflit. */

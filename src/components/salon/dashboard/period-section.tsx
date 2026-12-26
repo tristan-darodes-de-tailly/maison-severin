@@ -42,7 +42,7 @@ export async function PeriodSection({ searchParams }: { searchParams: Promise<{ 
             Du {rangeOf(period)}
             {previous
               ? `, comparé à la période du ${rangeOf(period.previous)}`
-              : ". Pas de comparaison : l’historique ne remonte pas assez loin"}
+              : ", sans comparaison : l’historique ne remonte pas assez loin"}
           </p>
         </div>
         <SegmentedLinks
