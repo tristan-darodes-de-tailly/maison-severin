@@ -77,7 +77,7 @@ export const optional = <Schema extends z.ZodType>(schema: Schema) =>
 export const priceInEuros = z
   .string()
   .trim()
-  .regex(/^\d{1,5}([.,]\d{1,2})?$/, "Indiquez un prix en euros, comme 32 ou 32,50.")
+  .regex(/^\d{1,5}([.,]\d{1,2})?$/, "Un prix en euros, comme 32,50.")
   .transform((value) => Math.round(Number(value.replace(",", ".")) * 100));
 
 export const wholeNumber = (min: number, max: number, unit: string) =>

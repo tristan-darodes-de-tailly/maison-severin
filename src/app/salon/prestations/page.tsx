@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/salon/page-header";
+import { CatalogueManager } from "@/components/salon/catalogue/catalogue-manager";
 import { PageFallback } from "@/components/salon/salon-shell";
-import { EmptyState } from "@/components/ui/empty-state";
+import { db } from "@/db";
 import { requireOwner } from "@/server/auth/session";
+import { getFullCatalogue } from "@/server/salon/catalogue";
+import { getStaff } from "@/server/salon/team";
 
 export const metadata: Metadata = { title: "Prestations" };
 
@@ -17,10 +19,11 @@ export default function ServicesPage() {
 
 async function Services() {
   await requireOwner();
+  const [catalogue, staff] = await Promise.all([getFullCatalogue(db()), getStaff(db())]);
   return (
-    <>
-      <PageHeader title="Prestations" description="Le catalogue proposé à la réservation." />
-      <EmptyState title="Écran en préparation">Catégories, durées, battements et prix.</EmptyState>
-    </>
+    <CatalogueManager
+      catalogue={catalogue}
+      team={staff.map(({ id, firstName, active }) => ({ id, firstName, active }))}
+    />
   );
 }
