@@ -71,6 +71,7 @@ La page `/connexion` propose trois accès en un clic. Tous les comptes ont le mo
 | `npm run db:seed` | **efface** les données et recrée la démonstration |
 | `npm run db:reset` | supprime le schéma, puis migre et peuple |
 | `npm run screens` | captures d'écran dans `.screens/`, application lancée |
+| `npm run video` | enregistre les deux vidéos de démonstration dans `../videos` (application en production sur une base fraîche, `ffmpeg` requis) |
 | `npm run icons` | régénère les icônes PNG depuis l'emblème |
 
 ## Mettre en ligne
