@@ -105,6 +105,7 @@ export async function getSalon() {
   ]);
   const { name, phone, email, address, cancellationLimitMinutes, horizonDays, minNoticeMinutes } =
     settings;
+  const { slotStepMinutes } = settings;
   return {
     name,
     phone,
@@ -113,6 +114,7 @@ export async function getSalon() {
     cancellationLimitMinutes,
     horizonDays,
     minNoticeMinutes,
+    slotStepMinutes,
     week: ([1, 2, 3, 4, 5, 6, 7] as Weekday[]).map((weekday) => ({
       weekday,
       ranges: ranges

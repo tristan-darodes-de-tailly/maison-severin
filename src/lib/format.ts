@@ -48,17 +48,24 @@ export const formatDay = formatter({ weekday: "long", day: "numeric", month: "lo
 /** « 12/01/2027 » */
 export const formatShortDate = formatter({ day: "2-digit", month: "2-digit", year: "numeric" });
 
-const calendarDay = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: "UTC",
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-});
+/** Une date de calendrier n'a pas de fuseau : elle se lit et s'écrit en UTC. */
+function calendarFormatter(options: Intl.DateTimeFormatOptions) {
+  const format = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...options });
+  return (date: LocalDate) => format.format(new Date(`${date}T00:00:00Z`));
+}
 
 /** Même rendu que `formatDay`, pour une date de calendrier sans heure. */
-export function formatLocalDate(date: LocalDate): string {
-  return calendarDay.format(new Date(`${date}T00:00:00Z`));
-}
+export const formatLocalDate = calendarFormatter({ weekday: "long", day: "numeric", month: "long" });
+/** « mar. 12 janv. » */
+export const formatLocalDateShort = calendarFormatter({
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
+/** « mar. » */
+export const formatWeekdayShort = calendarFormatter({ weekday: "short" });
+/** « janvier 2027 » */
+export const formatMonth = calendarFormatter({ month: "long", year: "numeric" });
 
 const WEEKDAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 
