@@ -13,10 +13,11 @@ import {
   UserRound,
   UserX,
 } from "lucide-react";
-import type { AppointmentOrigin, AppointmentStatus, EmailKind } from "@/db/schema";
+import type { AppointmentOrigin, AppointmentStatus } from "@/db/schema";
 import { cn } from "@/lib/cn";
 import { capitalize, formatDay, formatDuration, formatPhone, formatPrice } from "@/lib/format";
 import type { AgendaAppointment, AgendaStylist } from "@/server/salon/agenda";
+import { EMAIL_LABEL } from "../../appointment/email-labels";
 import { Button } from "../../ui/button";
 import { Dialog, DialogClose, DialogContent } from "../../ui/dialog";
 import { StatusBadge } from "../../ui/status-badge";
@@ -28,13 +29,6 @@ const ORIGIN: Record<AppointmentOrigin, string> = {
   phone: "Pris au téléphone",
   walk_in: "Pris sur place",
 };
-export const EMAIL_LABEL: Record<EmailKind, string> = {
-  confirmation: "Confirmation",
-  reminder: "Rappel",
-  reschedule: "Déplacement",
-  cancellation: "Annulation",
-};
-
 type Attendance = Exclude<AppointmentStatus, "cancelled">;
 
 /** Détail d'un rendez-vous et tout ce que l'on peut en faire. */

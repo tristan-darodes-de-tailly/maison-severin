@@ -4,10 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { EmailFrame } from "@/components/appointment/email-frame";
+import { EMAIL_LABEL } from "@/components/appointment/email-labels";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { EmailKind } from "@/db/schema";
 import { cn } from "@/lib/cn";
 import { env } from "@/lib/env";
 import { formatDay, formatTime } from "@/lib/format";
@@ -18,13 +18,6 @@ export const metadata: Metadata = {
   title: "Courriel envoyé",
   // L'adresse contient un secret : elle ne doit partir vers aucun autre site.
   referrer: "no-referrer",
-};
-
-const KIND_LABEL: Record<EmailKind, string> = {
-  confirmation: "Confirmation",
-  reminder: "Rappel",
-  reschedule: "Déplacement",
-  cancellation: "Annulation",
 };
 
 export default function EmailPage(props: PageProps<"/rendez-vous/[token]/courriel">) {
@@ -85,7 +78,7 @@ async function Messages({ params, searchParams }: PageProps<"/rendez-vous/[token
                           : "ring-1 ring-line-strong hover:bg-canvas hover:ring-ink",
                       )}
                     >
-                      {KIND_LABEL[kind]}
+                      {EMAIL_LABEL[kind]}
                     </Link>
                   </li>
                 ))}
