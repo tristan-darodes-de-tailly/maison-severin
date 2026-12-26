@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { STATUS_DISPLAY, StatusBadge } from "@/components/ui/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { AppointmentStatus, StylistPattern } from "@/db/schema";
-import { DialogExample, ToastExample } from "./examples";
+import { DialogExample, SwitchExample, ToastExample } from "./examples";
 
 export const metadata: Metadata = { title: "Composants" };
 
@@ -94,6 +94,7 @@ export default function ComponentsPage() {
           <div>
             <Checkbox label="Me rappeler la veille" hint="Par courriel, 24 heures avant." defaultChecked />
             <Checkbox label="Option indisponible" disabled />
+            <SwitchExample />
           </div>
         </div>
       </Example>

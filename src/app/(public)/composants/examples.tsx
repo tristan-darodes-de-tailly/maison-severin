@@ -1,7 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { SegmentedButtons } from "@/components/ui/segmented";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
 
 export function DialogExample() {
@@ -45,5 +48,22 @@ export function ToastExample() {
         Notifier une erreur
       </Button>
     </>
+  );
+}
+
+export function SwitchExample() {
+  const [isOn, setIsOn] = useState(true);
+  const [view, setView] = useState("jour");
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      <SegmentedButtons
+        label="Vue"
+        options={[
+          { key: "jour", label: "Jour", current: view === "jour", onSelect: () => setView("jour") },
+          { key: "semaine", label: "Semaine", current: view === "semaine", onSelect: () => setView("semaine") },
+        ]}
+      />
+      <Switch label="Prestation en ligne" checked={isOn} onChange={setIsOn} />
+    </div>
   );
 }
