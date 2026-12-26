@@ -3,6 +3,8 @@ import { formatPhone } from "@/lib/format";
 import { getSalon } from "@/server/salon/public-data";
 import { Logo } from "../brand/logo";
 
+/** Zone de 44 px au doigt, plus serrée à la souris. */
+const target = "inline-flex min-h-11 items-center md:min-h-8";
 const linkStyle =
   "underline decoration-line-strong underline-offset-4 hover:decoration-ink rounded-sm";
 
@@ -16,28 +18,28 @@ export async function SiteFooter() {
           <address className="text-soft not-italic">
             {salon.address}
             <br />
-            <a href={`tel:${salon.phone}`} className={linkStyle}>
+            <a href={`tel:${salon.phone}`} className={`${linkStyle} ${target}`}>
               {formatPhone(salon.phone)}
             </a>
             <br />
-            <a href={`mailto:${salon.email}`} className={linkStyle}>
+            <a href={`mailto:${salon.email}`} className={`${linkStyle} ${target}`}>
               {salon.email}
             </a>
           </address>
         </div>
-        <ul className="grid gap-1 max-md:gap-4 md:justify-items-end">
+        <ul className="grid md:justify-items-end">
           <li>
-            <Link href="/reserver" className={linkStyle}>
+            <Link href="/reserver" className={`${linkStyle} ${target}`}>
               Prendre rendez-vous
             </Link>
           </li>
           <li>
-            <Link href="/compte" className={linkStyle}>
+            <Link href="/compte" className={`${linkStyle} ${target}`}>
               Mon compte
             </Link>
           </li>
           <li>
-            <Link href="/connexion" className={linkStyle}>
+            <Link href="/connexion" className={`${linkStyle} ${target}`}>
               Espace salon
             </Link>
           </li>
