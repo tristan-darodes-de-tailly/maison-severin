@@ -54,7 +54,6 @@ export async function getCatalogue() {
 }
 
 export type CatalogueCategory = Awaited<ReturnType<typeof getCatalogue>>[number];
-export type CatalogueService = CatalogueCategory["services"][number];
 
 /**
  * Coiffeurs que l'on peut réserver, sans aucune donnée de compte. Un nouveau
@@ -93,7 +92,6 @@ export async function getTeam() {
     .filter(({ weekdays, serviceIds }) => weekdays.length > 0 && serviceIds.length > 0);
 }
 
-export type TeamMember = Awaited<ReturnType<typeof getTeam>>[number];
 
 /** Coordonnées, règles de réservation et heures d'ouverture des sept jours. */
 export async function getSalon() {

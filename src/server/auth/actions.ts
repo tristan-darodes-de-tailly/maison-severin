@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { stylists, users } from "@/db/schema";
 import { homePathFor, LOGIN_PATH, safeNextPath } from "@/lib/auth-routes";
 import { env } from "@/lib/env";
+import { readText } from "@/lib/form";
 import {
   emailAddress,
   fieldErrors,
@@ -43,11 +44,6 @@ const signUpSchema = z.object({
   password,
 });
 
-const text = (form: FormData, name: string) => {
-  const value = form.get(name);
-  return typeof value === "string" ? value : "";
-};
-
 function messageFor(result: Extract<AuthResult, { ok: false }>): string {
   switch (result.reason) {
     case "invalid_credentials":
@@ -62,8 +58,8 @@ function messageFor(result: Extract<AuthResult, { ok: false }>): string {
 }
 
 export async function signIn(_: AccountFormState, form: FormData): Promise<AccountFormState> {
-  const values = { email: text(form, "email") };
-  const parsed = loginSchema.safeParse({ ...values, password: text(form, "password") });
+  const values = { email: readText(form, "email") };
+  const parsed = loginSchema.safeParse({ ...values, password: readText(form, "password") });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
   const result = await authenticate(db(), { ...parsed.data, address: await clientAddress() });
@@ -75,12 +71,12 @@ export async function signIn(_: AccountFormState, form: FormData): Promise<Accou
 
 export async function signUp(_: AccountFormState, form: FormData): Promise<AccountFormState> {
   const values = {
-    firstName: text(form, "firstName"),
-    lastName: text(form, "lastName"),
-    email: text(form, "email"),
-    phone: text(form, "phone"),
+    firstName: readText(form, "firstName"),
+    lastName: readText(form, "lastName"),
+    email: readText(form, "email"),
+    phone: readText(form, "phone"),
   };
-  const parsed = signUpSchema.safeParse({ ...values, password: text(form, "password") });
+  const parsed = signUpSchema.safeParse({ ...values, password: readText(form, "password") });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
   const result = await registerClient(db(), { ...parsed.data, address: await clientAddress() });

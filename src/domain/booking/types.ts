@@ -55,11 +55,6 @@ export interface Slot {
   stylistIds: string[];
 }
 
-export interface DayAvailability {
-  date: LocalDate;
-  slotCount: number;
-}
-
 /** Une journée du sélecteur : ses créneaux, et de quoi expliquer leur absence. */
 export interface CalendarDay {
   date: LocalDate;

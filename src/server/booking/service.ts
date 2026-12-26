@@ -36,7 +36,7 @@ import {
 } from "@/domain/booking";
 import { addMinutes, localDateOf, MINUTE, type LocalDate } from "@/lib/time";
 import { queueEmails } from "../mail/outbox";
-import { loadActiveServices } from "./availability";
+import { loadActiveServices } from "./active-services";
 import { resolveCustomer, type BookingCustomer } from "./customers";
 import { BookingError } from "./errors";
 import { createManageToken, createReference, isManageToken } from "./identifiers";

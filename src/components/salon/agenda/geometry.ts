@@ -163,7 +163,7 @@ export function loadOf(data: AgendaData, column: AgendaColumn): DayLoad {
 }
 
 /** Agenda avec les rendez-vous à l'écran, sauf celui que l'on déplace. */
-export function occupiedPlanning(
+function occupiedPlanning(
   planning: SalonPlanning,
   appointments: readonly AgendaAppointment[],
   ignoredId?: string,

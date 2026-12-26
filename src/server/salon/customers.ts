@@ -2,6 +2,7 @@
 import { and, asc, count, desc, eq, sql, type SQL } from "drizzle-orm";
 import type { Database, Executor } from "@/db";
 import { appointmentLines, appointments, customers } from "@/db/schema";
+import { groupBy } from "@/lib/group-by";
 import { DAY } from "@/lib/time";
 import type { ContactDetails } from "../booking/customers";
 import { SalonError } from "./errors";
@@ -9,7 +10,7 @@ import { SalonError } from "./errors";
 export const CUSTOMER_SORTS = ["nom", "derniere-visite", "visites", "nouveaux", "depense"] as const;
 export type CustomerSort = (typeof CUSTOMER_SORTS)[number];
 
-export const CUSTOMERS_PER_PAGE = 20;
+const CUSTOMERS_PER_PAGE = 20;
 
 /** `%` et `_` sont des jokers pour LIKE : ici, de simples caractères. */
 const contains = (text: string) => `%${text.replace(/[\\%_]/g, "\\$&")}%`;
@@ -164,7 +165,7 @@ export async function getCustomerSheet(database: Executor, id: string, now = new
   const isUpcoming = (appointment: (typeof all)[number]) =>
     appointment.status === "confirmed" && appointment.startsAt > now;
   const completed = all.filter(({ status }) => status === "completed");
-  const stylistCounts = Map.groupBy(completed, ({ stylist }) => stylist.firstName);
+  const stylistCounts = groupBy(completed, ({ stylist }) => stylist.firstName);
   const [favourite] = [...stylistCounts].sort(([, a], [, b]) => b.length - a.length);
   return {
     ...identity,

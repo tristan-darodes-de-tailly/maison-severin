@@ -5,6 +5,7 @@ import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
 import { ANY_STYLIST, parseClock } from "@/lib/booking-draft";
+import { readText } from "@/lib/form";
 import { fromLocal } from "@/lib/time";
 import {
   customerDetails,
@@ -20,11 +21,6 @@ import { consumeRateLimit, RATE_LIMITS } from "../security/rate-limit";
 import type { BookingCustomer } from "./customers";
 import { BookingError, isSlotRefusal } from "./errors";
 import { cancelAppointment, createAppointment, findByManageToken, rescheduleAppointment } from "./service";
-
-const text = (form: FormData, name: string) => {
-  const value = form.get(name);
-  return typeof value === "string" ? value : "";
-};
 
 const tooManyAttempts = (minutes: number) =>
   `Trop de demandes depuis cette connexion. Réessayez dans ${minutes}\u00a0min, ou appelez le salon.`;
@@ -43,11 +39,11 @@ const slot = z
   .transform(({ date, minutes }) => fromLocal(date, minutes));
 
 const readSlot = (form: FormData) =>
-  slot.safeParse({ date: text(form, "jour"), minutes: text(form, "heure") });
+  slot.safeParse({ date: readText(form, "jour"), minutes: readText(form, "heure") });
 
 /** Coiffeur demandé : `null` sans préférence, `undefined` s'il n'existe pas. */
 async function readStylist(form: FormData): Promise<string | null | undefined> {
-  const slug = text(form, "coiffeur");
+  const slug = readText(form, "coiffeur");
   if (slug === ANY_STYLIST) return null;
   return (await getTeam()).find((stylist) => stylist.slug === slug)?.id;
 }
@@ -69,7 +65,7 @@ export async function bookAppointment(
 ): Promise<BookingFormState> {
   const catalogue = (await getCatalogue()).flatMap((category) => category.services);
   const serviceIds = serviceSelection.safeParse(
-    text(form, "prestations")
+    readText(form, "prestations")
       .split(",")
       .map((slug) => catalogue.find((service) => service.slug === slug)?.id),
   );
@@ -116,13 +112,13 @@ async function readCustomer(
 > {
   const user = await getCurrentUser();
   const isClient = user?.role === "client";
-  if (text(form, "compte") !== "" && !isClient) {
+  if (readText(form, "compte") !== "" && !isClient) {
     refresh();
     const message = "Votre session a expiré. Reconnectez-vous, ou indiquez vos coordonnées.";
     return { ok: false, state: { message } };
   }
 
-  const contact = { phone: text(form, "phone"), note: text(form, "note") };
+  const contact = { phone: readText(form, "phone"), note: readText(form, "note") };
   if (isClient) {
     const parsed = z.object({ phone: phoneNumber, note: customerNote }).safeParse(contact);
     if (!parsed.success) return { ok: false, state: { errors: fieldErrors(parsed.error) } };
@@ -140,9 +136,9 @@ async function readCustomer(
 
   const parsed = customerDetails.extend({ note: customerNote }).safeParse({
     ...contact,
-    firstName: text(form, "firstName"),
-    lastName: text(form, "lastName"),
-    email: text(form, "email"),
+    firstName: readText(form, "firstName"),
+    lastName: readText(form, "lastName"),
+    email: readText(form, "email"),
   });
   if (!parsed.success) return { ok: false, state: { errors: fieldErrors(parsed.error) } };
   const { note, ...details } = parsed.data;
@@ -165,7 +161,7 @@ export async function rescheduleByToken(
   _: RescheduleState,
   form: FormData,
 ): Promise<RescheduleState> {
-  const token = text(form, "jeton");
+  const token = readText(form, "jeton");
   const appointment = await findByManageToken(db(), token);
   const startsAt = readSlot(form);
   const stylistId = await readStylist(form);
@@ -199,7 +195,7 @@ export interface CancelState {
 }
 
 export async function cancelByToken(_: CancelState, form: FormData): Promise<CancelState> {
-  const appointment = await findByManageToken(db(), text(form, "jeton"));
+  const appointment = await findByManageToken(db(), readText(form, "jeton"));
   if (!appointment) return { message: "Ce rendez-vous est introuvable." };
   try {
     await cancelAppointment(db(), { appointmentId: appointment.id, channel: "client" });

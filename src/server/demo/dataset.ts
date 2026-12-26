@@ -72,7 +72,7 @@ export const CATEGORIES = [
   },
 ] as const;
 
-export type ServiceSlug = (typeof CATEGORIES)[number]["services"][number]["slug"];
+type ServiceSlug = (typeof CATEGORIES)[number]["services"][number]["slug"];
 
 /** Ce qu'un client demande en une visite, avec sa fréquence relative. */
 interface Visit {

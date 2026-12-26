@@ -3,7 +3,6 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { postgresError } from "@/db/errors";
 import * as schema from "@/db/schema";
 import { addMinutes, dayBounds } from "@/lib/time";
-import { getAvailableDays, getDaySlots, getNextSlot } from "@/server/booking/availability";
 import { getBookingCalendar, getRescheduleCalendar } from "@/server/booking/calendar";
 import type { BookingErrorCode } from "@/server/booking/errors";
 import {
@@ -15,7 +14,7 @@ import {
   setAttendance,
   type CreateAppointmentInput,
 } from "@/server/booking/service";
-import { at, times } from "../support/planning";
+import { at } from "../support/planning";
 import { createSalon, openTestDatabase, type TestSalon } from "../support/salon";
 
 const database = openTestDatabase();
@@ -88,13 +87,12 @@ describe("création", () => {
 
   it("retire le créneau des disponibilités, battement compris", async () => {
     await book();
-    const slots = await getDaySlots(
-      database,
-      { serviceIds: [salon.cut.id], stylistId: salon.ines.id, date: TUESDAY },
-      NOW,
-    );
+    const { days } = await getBookingCalendar(database, [salon.cut.id], NOW);
+    const slots = days
+      .find(({ date }) => date === TUESDAY)!
+      .slots.filter(({ stylists }) => stylists.includes("ines"));
     // Occupé de 10 h à 10 h 50 : 9 h 15 ne laisse plus les 50 minutes voulues.
-    expect(times(slots).slice(0, 3)).toEqual(["9:00", "11:00", "13:00"]);
+    expect(slots.slice(0, 3).map(({ minutes }) => minutes / 60)).toEqual([9, 11, 13]);
   });
 
   it.each<[string, () => Partial<CreateAppointmentInput>, BookingErrorCode]>([
@@ -620,19 +618,6 @@ describe("boîte d'envoi", () => {
 });
 
 describe("lecture des disponibilités", () => {
-  it("compte les créneaux par jour et trouve le prochain", async () => {
-    const query = { serviceIds: [salon.color.id], stylistId: null };
-    const days = await getAvailableDays(
-      database,
-      { ...query, from: "2027-01-11", to: TUESDAY },
-      NOW,
-    );
-    expect(days[0]).toEqual({ date: "2027-01-11", slotCount: 0 });
-    expect(days[1].slotCount).toBeGreaterThan(0);
-    // Samedi à 10 h, délai de 2 heures : la pause passe, puis 13 h convient.
-    expect((await getNextSlot(database, query, NOW))?.start).toEqual(at("2027-01-09", "13"));
-  });
-
   it("donne au sélecteur les créneaux de chaque coiffeur, en heures du salon", async () => {
     await book({ startsAt: at(TUESDAY, "9") });
     const { days } = await getBookingCalendar(database, [salon.cut.id], NOW);

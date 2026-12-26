@@ -57,8 +57,6 @@ Les dépendances vont dans un seul sens : `app` et `components` appellent `serve
 | --- | --- |
 | `computeDaySlots` | créneaux d'une journée, avec les coiffeurs libres pour chacun |
 | `computeCalendar` | tous les créneaux de l'horizon, avec les jours de repos, pour le sélecteur |
-| `computeAvailability` | nombre de créneaux par jour, pour un calendrier |
-| `findNextSlot` | premier créneau à partir d'une date |
 | `findRefusal` | `null` si un instant est réservable, sinon le motif |
 | `leastBusyStylist` | attribution « sans préférence » |
 
@@ -66,7 +64,7 @@ Les battements de toutes les prestations sont regroupés après la dernière : `
 
 ## Réserver (`server/booking`)
 
-Lectures, dans `availability.ts` : `getDaySlots`, `getAvailableDays` (62 jours au plus), `getNextSlot`.
+Lectures, dans `calendar.ts` : `getBookingCalendar` et `getRescheduleCalendar`, tous les créneaux de l'horizon en une fois.
 
 Écritures, dans `service.ts`, **seule porte d'entrée** pour modifier un rendez-vous : `createAppointment`, `rescheduleAppointment`, `cancelAppointment`, `setAttendance`. Un refus attendu lève une `BookingError` dont le `message` est affichable tel quel et le `code` exploitable.
 

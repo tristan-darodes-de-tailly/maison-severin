@@ -23,6 +23,7 @@ import {
 } from "@/db/schema";
 import { intersect, presentIntervals, type Interval, type SalonPlanning } from "@/domain/booking";
 import { startOfWeek } from "@/lib/agenda-link";
+import { groupBy } from "@/lib/group-by";
 import { endOfMonth, periodOf, type DateRange, type Period, type PeriodKey } from "@/lib/period";
 import { addDays, dayBounds, daysBetween, localDateOf, weekdayOf, type LocalDate, type Weekday } from "@/lib/time";
 import { loadPlanning, loadSettings } from "../booking/planning";
@@ -36,12 +37,12 @@ const datesOf = ({ from, to }: DateRange): LocalDate[] =>
   Array.from({ length: daysBetween(from, to) + 1 }, (_, index) => addDays(from, index));
 
 /** Temps réservé et temps de présence, qui s'additionnent avant de se diviser. */
-export interface Occupancy {
+interface Occupancy {
   booked: number;
   present: number;
 }
 
-export const rateOf = ({ booked, present }: Occupancy): number | null =>
+const rateOf = ({ booked, present }: Occupancy): number | null =>
   present > 0 ? booked / present : null;
 
 const lengthOf = (intervals: Interval[]) =>
@@ -53,7 +54,7 @@ const sumOf = (parts: Occupancy[]): Occupancy => ({
 });
 
 /** Occupation de chaque coiffeur, jour par jour. */
-export function occupancyByDay(planning: SalonPlanning, range: DateRange) {
+function occupancyByDay(planning: SalonPlanning, range: DateRange) {
   return datesOf(range).flatMap((date) =>
     planning.stylists.map((stylist) => {
       const present = presentIntervals(planning, stylist, date);
@@ -69,7 +70,7 @@ export function occupancyByDay(planning: SalonPlanning, range: DateRange) {
   );
 }
 
-export interface Figures {
+interface Figures {
   revenueCents: number;
   completed: number;
   noShows: number;
@@ -216,10 +217,10 @@ export async function getPeriodReport(
       })),
       totals: weekdays.map((weekday) => rate((day) => day.weekday === weekday)),
     },
-    categories: [...Map.groupBy(sold, ({ categoryId }) => categoryId ?? "retired")]
+    categories: [...groupBy(sold, ({ categoryId }) => categoryId ?? "retired")]
       .map(([id, lines]) => ({ id, name: lines[0].category ?? "Prestations supprimées", ...totals(lines) }))
       .sort(byRevenue),
-    services: [...Map.groupBy(sold, ({ serviceId, name }) => serviceId ?? name)]
+    services: [...groupBy(sold, ({ serviceId, name }) => serviceId ?? name)]
       .map(([id, lines]) => ({ id, name: lines[lines.length - 1].name, ...totals(lines) }))
       .sort((a, b) => b.count - a.count || byRevenue(a, b)),
   };
@@ -262,7 +263,7 @@ export async function getWeeklyActivity(
         lt(appointments.startsAt, end),
       ),
     );
-  const weeks = Map.groupBy(rows, ({ startsAt }) => startOfWeek(localDateOf(startsAt, settings.timeZone)));
+  const weeks = groupBy(rows, ({ startsAt }) => startOfWeek(localDateOf(startsAt, settings.timeZone)));
   return mondays.map((monday) => {
     const week = weeks.get(monday) ?? [];
     const past = week.filter(({ startsAt }) => startsAt <= now).length;

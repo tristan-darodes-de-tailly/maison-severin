@@ -1,7 +1,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 
 /** Sans 0, 1, I, L ni O, qui se confondent à l'oral ou à l'écrit. */
-export const REFERENCE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const REFERENCE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const REFERENCE_LENGTH = 6;
 
 export function createReference(pick: (max: number) => number = randomInt): string {

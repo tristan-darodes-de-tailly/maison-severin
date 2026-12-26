@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { db } from "@/db";
 import { SESSION_COOKIE } from "@/lib/auth-routes";
+import { readText } from "@/lib/form";
 import { emailAddress, fieldErrors, password, personName, phoneNumber } from "@/lib/validation";
 import { requireRole } from "../auth/session";
 import { isSharedAccount } from "../demo/accounts";
@@ -27,17 +28,12 @@ const currentPassword = z.string().min(1, "Indiquez votre mot de passe actuel.")
 const emailSchema = z.object({ email: emailAddress, currentPassword });
 const passwordSchema = z.object({ password, currentPassword });
 
-const read = (form: FormData, name: string) => {
-  const value = form.get(name);
-  return typeof value === "string" ? value : "";
-};
-
 export async function saveIdentity(_: SettingsState, form: FormData): Promise<SettingsState> {
   const user = await requireRole("client");
   const values = {
-    firstName: read(form, "firstName"),
-    lastName: read(form, "lastName"),
-    phone: read(form, "phone"),
+    firstName: readText(form, "firstName"),
+    lastName: readText(form, "lastName"),
+    phone: readText(form, "phone"),
   };
   const parsed = identitySchema.safeParse(values);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
@@ -77,11 +73,11 @@ function refusal(result: Extract<CredentialsResult, { ok: false }>): SettingsSta
 
 export async function saveEmail(_: SettingsState, form: FormData): Promise<SettingsState> {
   const user = await requireRole("client");
-  const values = { email: read(form, "email") };
+  const values = { email: readText(form, "email") };
   if (isSharedAccount(user.email)) return { message: SHARED_ACCOUNT_MESSAGE };
   const parsed = emailSchema.safeParse({
     ...values,
-    currentPassword: read(form, "currentPassword"),
+    currentPassword: readText(form, "currentPassword"),
   });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
@@ -96,8 +92,8 @@ export async function savePassword(_: SettingsState, form: FormData): Promise<Se
   const user = await requireRole("client");
   if (isSharedAccount(user.email)) return { message: SHARED_ACCOUNT_MESSAGE };
   const parsed = passwordSchema.safeParse({
-    password: read(form, "password"),
-    currentPassword: read(form, "currentPassword"),
+    password: readText(form, "password"),
+    currentPassword: readText(form, "currentPassword"),
   });
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };
 

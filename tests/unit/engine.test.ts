@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   bookedMinutes,
-  computeAvailability,
   computeCalendar,
   computeDaySlots,
-  findNextSlot,
   findRefusal,
   leastBusyStylist,
   sumServices,
@@ -351,31 +349,6 @@ describe("changements d'heure", () => {
     const salon = planning({ rules: { horizonDays: 1 } });
     expect(slotsOf(salon, {}, SPRING, at("2027-03-27", "23:30"))).toHaveLength(9);
     expect(slotsOf(salon, {}, addDays(SPRING, 1), at("2027-03-27", "23:30"))).toEqual([]);
-  });
-});
-
-describe("calendrier et prochain créneau", () => {
-  const salon = planning({ closures: [between(TUESDAY, "0", "24")] });
-
-  it("compte les créneaux de chaque jour", () => {
-    expect(computeAvailability(salon, request(), "2027-01-11", "2027-01-13", NOW)).toEqual([
-      { date: "2027-01-11", slotCount: 9 },
-      { date: "2027-01-12", slotCount: 0 },
-      { date: "2027-01-13", slotCount: 9 },
-    ]);
-  });
-
-  it("saute les jours fermés pour trouver le prochain créneau", () => {
-    const next = findNextSlot(salon, request(), TUESDAY, NOW);
-    expect(next?.start).toEqual(at("2027-01-13", "9"));
-  });
-
-  it("part d'aujourd'hui si la date demandée est passée", () => {
-    expect(findNextSlot(salon, request(), "2026-01-01", NOW)?.start).toEqual(at("2027-01-10", "9"));
-  });
-
-  it("renvoie null quand rien n'est libre jusqu'à l'horizon", () => {
-    expect(findNextSlot(planning({ openingHours: [] }), request(), TUESDAY, NOW)).toBeNull();
   });
 });
 

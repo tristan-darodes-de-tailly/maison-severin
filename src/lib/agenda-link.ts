@@ -8,7 +8,7 @@
  */
 import { addDays, isLocalDate, weekdayOf, type LocalDate } from "./time";
 
-export const AGENDA_PATH = "/salon/agenda";
+const AGENDA_PATH = "/salon/agenda";
 
 export interface AgendaView {
   /** `null` : le jour d'ouverture par défaut. */

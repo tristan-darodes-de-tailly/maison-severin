@@ -22,7 +22,6 @@ import type {
   BookingChannel,
   BookingRules,
   CalendarDay,
-  DayAvailability,
   SalonPlanning,
   Slot,
   SlotRefusal,
@@ -147,21 +146,6 @@ export function computeDaySlots(
     .map(([start, stylistIds]) => ({ start: new Date(start), stylistIds }));
 }
 
-/** Nombre de créneaux pour chaque jour de `from` à `to` inclus (calendrier). */
-export function computeAvailability(
-  planning: SalonPlanning,
-  request: SlotRequest,
-  from: LocalDate,
-  to: LocalDate,
-  now: Date,
-): DayAvailability[] {
-  const days: DayAvailability[] = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) {
-    days.push({ date, slotCount: computeDaySlots(planning, request, date, now).length });
-  }
-  return days;
-}
-
 /**
  * Toutes les journées réservables, d'aujourd'hui à l'horizon, avec leurs
  * créneaux. Un jour sans créneau dit s'il est fermé, sans coiffeur ou complet.
@@ -186,22 +170,6 @@ export function computeCalendar(
       slots: computeDaySlots(planning, request, date, now),
     };
   });
-}
-
-/** Premier créneau à partir d'une date, ou `null` jusqu'à l'horizon. */
-export function findNextSlot(
-  planning: SalonPlanning,
-  request: SlotRequest,
-  from: LocalDate,
-  now: Date,
-): Slot | null {
-  const today = localDateOf(now, planning.rules.timeZone);
-  const last = addDays(today, planning.rules.horizonDays);
-  for (let date = from < today ? today : from; date <= last; date = addDays(date, 1)) {
-    const [first] = computeDaySlots(planning, request, date, now);
-    if (first) return first;
-  }
-  return null;
 }
 
 /**

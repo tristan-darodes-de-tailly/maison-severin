@@ -8,7 +8,7 @@
  */
 import { isLocalDate, type LocalDate } from "./time";
 
-export const BOOKING_PATH = "/reserver";
+const BOOKING_PATH = "/reserver";
 /** Valeur de `coiffeur` quand la personne n'a pas de préférence. */
 export const ANY_STYLIST = "sans-preference";
 export const MAX_SERVICES = 6;

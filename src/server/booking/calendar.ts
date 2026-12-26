@@ -11,11 +11,11 @@ import type { Executor } from "@/db";
 import { stylists, type Appointment } from "@/db/schema";
 import { computeCalendar, sumServices, type CalendarDay } from "@/domain/booking";
 import { addDays, localDateOf, toLocal, type LocalDate } from "@/lib/time";
-import { loadActiveServices } from "./availability";
+import { loadActiveServices } from "./active-services";
 import { loadPlanning, loadSettings } from "./planning";
 import { loadReschedulePlan } from "./reschedule-plan";
 
-export interface CalendarSlot {
+interface CalendarSlot {
   /** Minutes depuis minuit, heure du salon. */
   minutes: number;
   /** Coiffeurs libres à cette heure. */

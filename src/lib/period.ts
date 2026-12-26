@@ -1,7 +1,7 @@
 /** Périodes du tableau de bord, en dates de calendrier. */
 import { addDays, daysBetween, type LocalDate } from "./time";
 
-export const PERIODS = ["mois", "mois-dernier", "30-jours"] as const;
+const PERIODS = ["mois", "mois-dernier", "30-jours"] as const;
 export type PeriodKey = (typeof PERIODS)[number];
 
 export interface DateRange {

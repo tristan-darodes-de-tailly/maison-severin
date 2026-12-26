@@ -3,7 +3,7 @@ import { and, asc, count, desc, eq, gt, lte } from "drizzle-orm";
 import type { Database } from "@/db";
 import { appointments, emails, type EmailKind } from "@/db/schema";
 
-export const EMAILS_PER_PAGE = 25;
+const EMAILS_PER_PAGE = 25;
 
 /** Messages arrivés à échéance, ou rappels encore à venir. */
 export async function listEmails(

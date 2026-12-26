@@ -1,5 +1,6 @@
 /** Schémas zod partagés par les formulaires, les actions et les services. */
 import { z } from "zod";
+import { groupBy } from "./group-by";
 import { dayBounds, fromLocal, isLocalDate, type Weekday } from "./time";
 
 export const personName = z
@@ -40,7 +41,6 @@ export const customerDetails = z.object({
   email: emailAddress,
   phone: phoneNumber,
 });
-export type CustomerDetails = z.infer<typeof customerDetails>;
 
 /** Une fiche créée au téléphone peut n'avoir que le nom et un moyen de contact. */
 export const customerDetailsByPhone = customerDetails.extend({
@@ -101,7 +101,7 @@ export const weeklyRanges = z
   .superRefine((ranges, context) => {
     const report = (weekday: number, message: string) =>
       context.addIssue({ code: "custom", path: [`jour-${weekday}`], message });
-    for (const [weekday, day] of Map.groupBy(ranges, (range) => range.weekday)) {
+    for (const [weekday, day] of groupBy(ranges, (range) => range.weekday)) {
       const sorted = day.toSorted((a, b) => a.startMinute - b.startMinute);
       if (sorted.some((range) => range.startMinute >= range.endMinute)) {
         report(weekday, "La fin doit venir après le début.");
