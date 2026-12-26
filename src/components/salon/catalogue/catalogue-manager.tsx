@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { formatDuration, formatPrice } from "@/lib/format";
+import { formatDuration, formatPrice, plural } from "@/lib/format";
 import { shiftCategory, shiftService, toggleService } from "@/server/salon/catalogue-actions";
 import type { Direction, ManagedCategory, ManagedService } from "@/server/salon/catalogue";
 import { Button } from "../../ui/button";
@@ -35,7 +35,7 @@ export function CatalogueManager({
     <>
       <PageHeader
         title="Prestations"
-        description={`${services.length} prestations${inactive > 0 ? `, dont ${inactive} hors ligne` : ""}. Tout changement se voit aussitôt sur le site.`}
+        description={`${plural(services.length, "prestation")}${inactive > 0 ? `, dont ${inactive} hors ligne` : ""}. Tout changement se voit aussitôt sur le site.`}
         actions={
           <>
             <Button variant="outline" onClick={() => setEditor({ kind: "category" })}>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/db";
-import { capitalize, formatLocalDateShort, formatMonth, formatPrice } from "@/lib/format";
+import { capitalize, formatLocalDateShort, formatMonth, formatPrice, plural } from "@/lib/format";
 import { readPeriod, type DateRange, type PeriodKey } from "@/lib/period";
 import { requireOwner } from "@/server/auth/session";
 import { getPeriodReport } from "@/server/salon/stats";
@@ -62,7 +62,7 @@ export async function PeriodSection({ searchParams }: { searchParams: Promise<{ 
           value={wholeEuros(figures.revenueCents)}
           trend={relativeTrend(figures.revenueCents, previous?.revenueCents)}
         >
-          {figures.completed} rendez-vous honorés
+          {plural(figures.completed, "rendez-vous honoré", "rendez-vous honorés")}
           {ahead && ahead.count > 0 && (
             <>
               <br />{wholeEuros(ahead.revenueCents)} de plus réservés ce mois-ci

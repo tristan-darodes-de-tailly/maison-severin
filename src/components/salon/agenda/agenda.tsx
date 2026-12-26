@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
-import { Ban, CalendarX, ChevronLeft, ChevronRight, Plus, RotateCw } from "lucide-react";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { Plus, RotateCw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import type { AppointmentStatus } from "@/db/schema";
 import { startOfWeek } from "@/lib/agenda-link";
@@ -13,23 +13,25 @@ import {
   formatLocalDateShort,
   formatTime,
   formatWeekdayShort,
+  plural,
 } from "@/lib/format";
 import { addDays, localDateOf, toLocal, weekdayOf, type LocalDate } from "@/lib/time";
-import type { AgendaAbsence, AgendaAppointment, AgendaStylist } from "@/server/salon/agenda";
+import type { AgendaAbsence, AgendaAppointment } from "@/server/salon/agenda";
 import { cancelBySalon, markAttendance, moveAppointment } from "@/server/salon/agenda-actions";
 import type { CustomerSuggestion } from "@/server/salon/customers";
 import type { CatalogueCategory } from "@/server/salon/public-data";
 import { StylistPortrait } from "../../brand/stylist-portrait";
 import { Alert } from "../../ui/alert";
 import { Button } from "../../ui/button";
-import { SegmentedButtons } from "../../ui/segmented";
 import { useToast } from "../../ui/toast";
 import { useNow } from "../use-now";
 import { callAction } from "../use-salon-action";
-import { nameOf, servicesOf } from "./appointment-look";
+import { AgendaHeader } from "./agenda-header";
+import { nameOf } from "./appointment-look";
 import { AppointmentPanel } from "./appointment-panel";
 import { AbsenceDialog, BlockPanel } from "./block-panel";
 import { BookingPanel, type BookingDraft } from "./booking-panel";
+import { CancelledList } from "./cancelled-list";
 import { DayList } from "./day-list";
 import { loadOf, markOf, workOf } from "./geometry";
 import { MovePanel } from "./move-panel";
@@ -51,9 +53,6 @@ type Panel =
   | { kind: "absence"; absence: AgendaAbsence };
 
 type Change = Partial<AgendaAppointment> & { id: string };
-
-const plural = (count: number, one: string, many = `${one}s`) =>
-  `${count}\u00a0${count > 1 ? many : one}`;
 
 export function Agenda({
   seed,
@@ -117,8 +116,6 @@ export function Agenda({
     setHighlightedId(null);
     navigate({ ...view, ...next });
   };
-  const goToday = () => go({ date: data.today });
-  const step = view.mode === "week" ? 7 : 1;
 
   /* ------------------------------------------------------------ Écritures */
 
@@ -313,84 +310,18 @@ export function Agenda({
 
   return (
     <>
-      <header className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3 xl:gap-x-4">
-        <div className="flex items-center gap-1.5 max-md:order-2">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={view.mode === "week" ? "Semaine précédente" : "Jour précédent"}
-            onClick={() => go({ date: addDays(view.date, -step) })}
-          >
-            <ChevronLeft aria-hidden />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={view.mode === "week" ? "Semaine suivante" : "Jour suivant"}
-            onClick={() => go({ date: addDays(view.date, step) })}
-          >
-            <ChevronRight aria-hidden />
-          </Button>
-          <Button
-            variant="outline"
-            className="px-3.5 max-md:hidden"
-            onClick={goToday}
-            disabled={view.date === data.today}
-          >
-            Aujourd’hui
-          </Button>
-        </div>
-        <div className="min-w-0 flex-1 max-xl:md:order-first max-xl:md:basis-full">
-          <DateTitle title={title} date={view.date} onPick={(date) => go({ date })} />
-          <p aria-live="polite" className="text-sm text-muted tabular-nums">
-            {status === "loading" ? "Lecture de l’agenda…" : summary.join(", ")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 max-md:order-3 max-md:basis-full md:ml-auto">
-          <SegmentedButtons
-            label="Vue"
-            options={[
-              { key: "jour", label: "Jour", current: view.mode === "day", onSelect: () => go({ mode: "day" }) },
-              {
-                key: "semaine",
-                label: "Semaine",
-                current: view.mode === "week",
-                onSelect: () => go({ mode: "week" }),
-              },
-            ]}
-          />
-          <Button
-            variant="outline"
-            className={cn("px-3 md:hidden", view.date === data.today && "hidden")}
-            onClick={goToday}
-          >
-            Aujourd’hui
-          </Button>
-          {blockable.length > 0 && (
-            <Button
-              variant="outline"
-              className="max-xl:size-11 max-xl:px-0 max-md:ml-auto"
-              onClick={() => setPanel({ kind: "block" })}
-            >
-              <Ban aria-hidden />
-              <span className="max-xl:sr-only">Bloquer</span>
-            </Button>
-          )}
-          <Button className="max-md:hidden" onClick={() => startCreation()}>
-            <Plus aria-hidden />
-            Rendez-vous
-          </Button>
-        </div>
-        {view.mode === "week" && (
-          <div className="min-w-0 basis-full max-md:order-4">
-            <SelectStylist
-              stylists={data.stylists}
-              value={requested}
-              onChange={(slug) => go({ stylist: slug })}
-            />
-          </div>
-        )}
-      </header>
+      <AgendaHeader
+        view={view}
+        today={data.today}
+        title={title}
+        summary={status === "loading" ? "Lecture de l’agenda…" : summary.join(", ")}
+        stylists={data.stylists}
+        stylist={requested}
+        canBlock={blockable.length > 0}
+        onNavigate={go}
+        onBlock={() => setPanel({ kind: "block" })}
+        onCreate={() => startCreation()}
+      />
 
       {status === "error" && (
         <Alert tone="error" className="mb-4">
@@ -561,91 +492,4 @@ function formatWeek(monday: LocalDate): string {
   const sunday = addDays(monday, 6);
   const isSameMonth = monday.slice(0, 7) === sunday.slice(0, 7);
   return `${isSameMonth ? Number(monday.slice(8)) : shortDay(monday)} au ${shortDay(sunday)}`;
-}
-
-/** Le titre est aussi le sélecteur de date du système. */
-function DateTitle({
-  title,
-  date,
-  onPick,
-}: {
-  title: string;
-  date: LocalDate;
-  onPick: (date: LocalDate) => void;
-}) {
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <div className="relative w-fit">
-      <h1 className="text-lg font-semibold tracking-tight md:text-2xl">{title}</h1>
-      <input
-        ref={input}
-        type="date"
-        aria-label="Aller à une date"
-        title="Aller à une date"
-        value={date}
-        onChange={(event) => event.currentTarget.value && onPick(event.currentTarget.value)}
-        onClick={() => input.current?.showPicker?.()}
-        className="absolute inset-0 w-full cursor-pointer rounded-sm opacity-0 focus-visible:opacity-100"
-      />
-    </div>
-  );
-}
-
-function SelectStylist({
-  stylists,
-  value,
-  onChange,
-}: {
-  stylists: AgendaStylist[];
-  value: AgendaStylist | null;
-  onChange: (slug: string) => void;
-}) {
-  return (
-    <SegmentedButtons
-      label="Coiffeur"
-      options={[
-        { key: "tous", label: "Équipe", current: value === null, onSelect: () => onChange("tous") },
-        ...stylists.map(({ slug, firstName }) => ({
-          key: slug,
-          label: firstName,
-          current: value?.slug === slug,
-          onSelect: () => onChange(slug),
-        })),
-      ]}
-    />
-  );
-}
-
-function CancelledList({
-  appointments,
-  stylistOf,
-  onOpen,
-}: {
-  appointments: AgendaAppointment[];
-  stylistOf: (id: string) => AgendaStylist | undefined;
-  onOpen: (appointment: AgendaAppointment) => void;
-}) {
-  return (
-    <section aria-labelledby="annules" className="mt-5 max-md:hidden">
-      <h2 id="annules" className="flex items-center gap-2 text-sm font-semibold text-muted">
-        <CalendarX aria-hidden className="size-4" />
-        {plural(appointments.length, "annulé")} ce jour-là
-      </h2>
-      <ul className="mt-2 flex flex-wrap gap-2">
-        {appointments.map((appointment) => (
-          <li key={appointment.id}>
-            <button
-              type="button"
-              onClick={() => onOpen(appointment)}
-              title={servicesOf(appointment)}
-              className="rounded-md bg-paper px-3 py-2 text-sm ring-1 ring-line hover:ring-ink"
-            >
-              <span className="tabular-nums">{formatTime(appointment.start)}</span>{" "}
-              <span className="text-muted line-through">{nameOf(appointment)}</span>, {stylistOf(appointment.stylistId)?.firstName}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
 }

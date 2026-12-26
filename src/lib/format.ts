@@ -81,6 +81,10 @@ export function formatPhone(phone: string): string {
   return /^0\d{9}$/.test(phone) ? phone.replace(/(\d{2})(?=\d)/g, "$1 ") : phone;
 }
 
+/** « 1 annulé », « 3 annulés » : au singulier jusqu'à un. */
+export const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count}\u00a0${count > 1 ? many : one}`;
+
 export function capitalize(text: string): string {
   return text.charAt(0).toLocaleUpperCase("fr-FR") + text.slice(1);
 }
