@@ -83,8 +83,8 @@ async function Customer({ params }: PageProps<"/salon/clients/[id]">) {
         {user.role === "owner" && <Fact label="Total dépensé">{formatPrice(sheet.spentCents)}</Fact>}
       </dl>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[1fr_1.7fr]">
-        <div className="grid gap-5">
+      <div className="grid items-start gap-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1fr_1.7fr]">
+        <div className="grid gap-5 grid-cols-[minmax(0,1fr)]">
           <Card>
             <div className="flex items-center justify-between gap-3">
               <CardTitle>Coordonnées</CardTitle>
@@ -114,7 +114,7 @@ async function Customer({ params }: PageProps<"/salon/clients/[id]">) {
           </Card>
         </div>
 
-        <div className="grid gap-5">
+        <div className="grid gap-5 grid-cols-[minmax(0,1fr)]">
           <Card>
             <CardTitle>À venir</CardTitle>
             {sheet.upcoming.length === 0 ? (

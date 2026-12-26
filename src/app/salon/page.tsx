@@ -36,7 +36,7 @@ async function Activity({ searchParams }: PageProps<"/salon">) {
   return (
     <>
       <PageHeader title="Activité" description={capitalize(formatLongDate(new Date()))} />
-      <div className="grid gap-9">
+      <div className="grid gap-9 grid-cols-[minmax(0,1fr)]">
         <Suspense fallback={<TodayFallback />}>
           <div>
             <TodaySection />

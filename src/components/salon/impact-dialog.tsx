@@ -43,7 +43,7 @@ export function ImpactDialog({ action }: { action: SalonActionState }) {
           </>
         }
       >
-        <div className="grid gap-5">
+        <div className="grid gap-5 grid-cols-[minmax(0,1fr)]">
           {days.map((appointments) => (
             <section key={appointments[0].start}>
               <h3 className="text-sm font-semibold text-muted">
