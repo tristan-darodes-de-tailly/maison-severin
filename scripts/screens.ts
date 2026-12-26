@@ -4,7 +4,10 @@
  *   npm run screens -- accueil      les scènes dont le nom contient « accueil »
  */
 import { mkdir, rm } from "node:fs/promises";
+import { and, asc, desc, eq, gt, lt, sql, type SQL } from "drizzle-orm";
 import { chromium, type Browser, type Page } from "playwright";
+import { db } from "@/db";
+import { appointments } from "@/db/schema";
 
 const BASE_URL = process.env.SCREENS_URL ?? "http://localhost:3200";
 const OUTPUT = ".screens";
@@ -14,7 +17,10 @@ const VIEWPORTS = {
   telephone: { width: 390, height: 844 },
 };
 
-type Profile = "gerant" | "coiffeur";
+/** Largeur des plus petits téléphones : seul le débordement est contrôlé. */
+const NARROW = { width: 360, height: 740 };
+
+type Profile = "gerant" | "coiffeur" | "client";
 interface Scene {
   name: string;
   path: string;
@@ -23,6 +29,36 @@ interface Scene {
   prepare?: (page: Page) => Promise<void>;
   /** Limite la capture à la partie visible, pour les éléments fixes. */
   viewportOnly?: boolean;
+}
+
+/** Lien personnel d'un rendez-vous de démonstration qui répond au critère. */
+async function personalLink(where: SQL | undefined, order: SQL): Promise<string> {
+  const [found] = await db()
+    .select({ token: appointments.manageToken })
+    .from(appointments)
+    .where(where)
+    .orderBy(order)
+    .limit(1);
+  if (!found) throw new Error("Aucun rendez-vous de ce type. Lancez `npm run db:seed`.");
+  return `/rendez-vous/${found.token}`;
+}
+const isConfirmed = eq(appointments.status, "confirmed");
+const inHours = (hours: number) => sql`now() + make_interval(hours => ${hours})`;
+const upcoming = await personalLink(
+  and(isConfirmed, gt(appointments.startsAt, inHours(96))),
+  asc(appointments.startsAt),
+);
+const cancelled = await personalLink(eq(appointments.status, "cancelled"), desc(appointments.startsAt));
+const past = await personalLink(lt(appointments.startsAt, inHours(-24)), desc(appointments.startsAt));
+
+const BOOKING = "/reserver?prestation=coupe-homme,barbe";
+const settle = (page: Page) => page.waitForTimeout(600);
+
+async function openDetails(page: Page) {
+  await page.getByRole("radio", { name: /^\d\d:\d\d$/ }).first().check();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("button", { name: "Confirmer" }).waitFor();
+  await settle(page);
 }
 
 const SCENES: Scene[] = [
@@ -39,7 +75,49 @@ const SCENES: Scene[] = [
       await page.getByRole("alert").filter({ hasText: /\S/ }).first().waitFor();
     },
   },
-  { name: "reserver", path: "/reserver" },
+  { name: "reserver-0-vide", path: "/reserver" },
+  { name: "reserver-1-prestations", path: BOOKING },
+  { name: "reserver-2-coiffeur", path: `${BOOKING}&etape=coiffeur` },
+  { name: "reserver-3-horaire", path: `${BOOKING}&coiffeur=malo&etape=horaire`, prepare: settle },
+  {
+    name: "reserver-4-coordonnees",
+    path: `${BOOKING}&coiffeur=malo&etape=horaire`,
+    prepare: openDetails,
+  },
+  {
+    name: "reserver-5-erreurs",
+    path: `${BOOKING}&coiffeur=malo&etape=horaire`,
+    prepare: async (page) => {
+      await openDetails(page);
+      await page.getByRole("button", { name: "Confirmer" }).click();
+      await page.locator("[aria-invalid=true]").first().waitFor();
+    },
+  },
+  {
+    name: "reserver-6-connecte",
+    path: `${BOOKING}&coiffeur=malo&etape=horaire`,
+    as: "client",
+    prepare: openDetails,
+  },
+  { name: "rendez-vous-confirmation", path: `${upcoming}/confirmation` },
+  { name: "rendez-vous-courriel", path: `${upcoming}/courriel`, prepare: settle },
+  { name: "rendez-vous-gestion", path: upcoming },
+  { name: "rendez-vous-deplacer", path: `${upcoming}/deplacer`, prepare: settle },
+  {
+    name: "rendez-vous-annuler",
+    path: upcoming,
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Annuler" }).click();
+      await page.getByRole("dialog").waitFor();
+    },
+    viewportOnly: true,
+  },
+  { name: "rendez-vous-annule", path: cancelled },
+  { name: "rendez-vous-passe", path: past },
+  { name: "rendez-vous-introuvable", path: "/rendez-vous/inconnu" },
+  { name: "compte", path: "/compte", as: "client" },
+  { name: "compte-coordonnees", path: "/compte/coordonnees", as: "client" },
+  { name: "hors-ligne", path: "/hors-ligne.html" },
   { name: "composants", path: "/composants" },
   {
     name: "dialogue",
@@ -69,8 +147,8 @@ const SCENES: Scene[] = [
 
 async function signIn(page: Page, profile: Profile): Promise<void> {
   await page.goto(`${BASE_URL}/connexion`);
-  await page.getByRole("button", { name: `Entrer comme ${profile === "gerant" ? "gérant" : "coiffeur"}` }).click();
-  await page.waitForURL(/\/salon/);
+  await page.getByRole("button", { name: `Entrer comme ${profile === "gerant" ? "gérant" : profile}` }).click();
+  await page.waitForURL(/\/(salon|compte)/);
 }
 
 async function capture(browser: Browser, scene: Scene, device: keyof typeof VIEWPORTS) {
@@ -95,6 +173,13 @@ async function capture(browser: Browser, scene: Scene, device: keyof typeof VIEW
     overflow: document.documentElement.scrollWidth - window.innerWidth,
   }));
   if (overflow > 0) console.warn(`  débordement horizontal de ${overflow} px : ${scene.name}`);
+
+  if (device === "telephone") {
+    await page.setViewportSize(NARROW);
+    const excess = await page.evaluate(() => document.documentElement.scrollWidth - 360);
+    if (excess > 0) console.warn(`  débordement de ${excess} px en 360 px : ${scene.name}`);
+    await page.setViewportSize(viewport);
+  }
 
   // Sans quoi l'en-tête collant apparaît au milieu d'une capture pleine page.
   if (!scene.viewportOnly) await page.evaluate(() => window.scrollTo(0, 0));
@@ -134,4 +219,5 @@ try {
   }
 } finally {
   await browser.close();
+  await db().close();
 }
