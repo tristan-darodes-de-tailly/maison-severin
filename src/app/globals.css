@@ -125,7 +125,8 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 6rem;
+    /* En-tête collant en haut, barre d’action en bas. */
+    scroll-padding-block: 6rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
