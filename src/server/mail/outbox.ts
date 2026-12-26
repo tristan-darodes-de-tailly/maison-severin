@@ -53,6 +53,8 @@ export async function queueEmails(
       ),
     );
   if (!customer.email) return;
+  // Le salon range parfois son agenda après coup : le client n'a rien à en savoir.
+  if (kind === "cancellation" && appointment.startsAt <= now) return;
 
   const lines = await database
     .select({ name: appointmentLines.name })

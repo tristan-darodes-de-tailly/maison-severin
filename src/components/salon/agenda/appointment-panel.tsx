@@ -208,9 +208,11 @@ export function AppointmentPanel({
           <DialogContent
             title="Annuler ce rendez-vous ?"
             description={
-              customer.email
-                ? `Un courriel d’annulation sera rédigé pour ${customer.firstName}, et le créneau remis en vente. C’est définitif.`
-                : `Le créneau sera remis en vente. Il n’y a pas de courriel sur la fiche : prévenez ${customer.firstName} par téléphone.`
+              hasStarted
+                ? "Il est déjà passé : aucun courriel ne partira. C’est définitif."
+                : customer.email
+                  ? `Un courriel d’annulation sera rédigé pour ${customer.firstName}, et le créneau remis en vente. C’est définitif.`
+                  : `Le créneau sera remis en vente. Il n’y a pas de courriel sur la fiche : prévenez ${customer.firstName} par téléphone.`
             }
             footer={
               <>

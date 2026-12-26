@@ -375,6 +375,18 @@ describe("déplacement", () => {
     await expect(book({ customer: guest("Paul") })).resolves.toBeDefined();
   });
 
+  it("n'emmène pas le rendez-vous chez un coiffeur qui ne réalise pas la prestation", async () => {
+    const { id } = await book({ serviceIds: [salon.beard.id], stylistId: salon.malo.id });
+    for (const channel of ["client", "salon"] as const) {
+      const move = rescheduleAppointment(
+        database,
+        { appointmentId: id, startsAt: at(WEDNESDAY, "15"), stylistId: salon.ines.id, channel },
+        options,
+      );
+      await expect(move).rejects.toMatchObject(refusedWith("not_qualified"));
+    }
+  });
+
   it("peut chevaucher son propre horaire d'origine", async () => {
     const { id } = await book();
     const moved = await rescheduleAppointment(
@@ -588,6 +600,17 @@ describe("boîte d'envoi", () => {
       "reminder",
       "cancellation",
     ]);
+  });
+
+  it("n'annonce pas l'annulation d'un rendez-vous déjà passé", async () => {
+    const { id } = await book();
+    await cancelAppointment(
+      database,
+      { appointmentId: id, channel: "salon" },
+      { now: at(WEDNESDAY, "9") },
+    );
+    const sent = await database.select().from(schema.emails).where(eq(schema.emails.appointmentId, id));
+    expect(sent.map(({ kind }) => kind)).not.toContain("cancellation");
   });
 
   it("ne programme pas de rappel à moins de 24 heures", async () => {
