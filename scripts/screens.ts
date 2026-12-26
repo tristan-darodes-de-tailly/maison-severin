@@ -7,15 +7,20 @@ import { mkdir, rm } from "node:fs/promises";
 import { and, asc, desc, eq, gt, lt, sql, type SQL } from "drizzle-orm";
 import { chromium, type Browser, type Page } from "playwright";
 import { db } from "@/db";
-import { appointments } from "@/db/schema";
+import { appointments, customers } from "@/db/schema";
+import { getLandingDay } from "@/server/salon/agenda";
+import { addDays, localDateOf, weekdayOf } from "@/lib/time";
 
 const BASE_URL = process.env.SCREENS_URL ?? "http://localhost:3200";
 const OUTPUT = ".screens";
 const SLICE_HEIGHT = 1600;
 const VIEWPORTS = {
   bureau: { width: 1440, height: 900 },
+  tablette: { width: 1024, height: 768 },
   telephone: { width: 390, height: 844 },
 };
+
+type Device = keyof typeof VIEWPORTS;
 
 /** Largeur des plus petits téléphones : seul le débordement est contrôlé. */
 const NARROW = { width: 360, height: 740 };
@@ -27,6 +32,8 @@ interface Scene {
   as?: Profile;
   /** Prépare la page juste avant la capture. */
   prepare?: (page: Page) => Promise<void>;
+  /** Appareils concernés. Par défaut : bureau et téléphone, plus la tablette au salon. */
+  on?: Device[];
   /** Limite la capture à la partie visible, pour les éléments fixes. */
   viewportOnly?: boolean;
 }
@@ -60,6 +67,190 @@ async function openDetails(page: Page) {
   await page.getByRole("button", { name: "Confirmer" }).waitFor();
   await settle(page);
 }
+
+/* ---------------------------------------------------------------- Espace salon */
+
+const today = localDateOf(new Date());
+const landing = await getLandingDay(db(), new Date());
+/** Un samedi à venir, la journée la plus chargée ; un mercredi, où Malo travaille. */
+const nextDay = (weekday: number) => {
+  let date = addDays(today, 1);
+  while (weekdayOf(date) !== weekday) date = addDays(date, 1);
+  return date;
+};
+const saturday = nextDay(6);
+const agendaOf = (date: string, rest = "") => `/salon/agenda?jour=${date}${rest}`;
+const [regular] = await db()
+  .select({ id: appointments.customerId })
+  .from(appointments)
+  .innerJoin(customers, eq(customers.id, appointments.customerId))
+  .where(sql`${customers.notes} <> ''`)
+  .groupBy(appointments.customerId)
+  .orderBy(desc(sql`count(*)`))
+  .limit(1);
+
+/** Bloc de l'agenda, ou ligne de la liste au téléphone. */
+const firstAppointment = (page: Page) =>
+  page.locator("[data-appointment]:visible, main ol button:visible").nth(1);
+
+async function openDialog(page: Page, button: string | RegExp, exact = true) {
+  await page.getByRole("button", { name: button, exact }).filter({ visible: true }).first().click();
+  await page.getByRole("dialog").waitFor();
+  await settle(page);
+}
+
+/** Glisse le premier rendez-vous confirmé et garde la souris enfoncée. */
+async function dragOver(page: Page, column: number) {
+  const source = (await page.locator("[data-appointment].cursor-grab").first().boundingBox())!;
+  const lane = (await page.locator("[data-column]").nth(column).boundingBox())!;
+  await page.mouse.move(source.x + 40, source.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(source.x + 60, source.y + 30, { steps: 4 });
+  await page.mouse.move(lane.x + 60, source.y + 58, { steps: 8 });
+  await settle(page);
+}
+
+const SALON_SCENES: Scene[] = [
+  { name: "salon-tableau-de-bord", path: "/salon", as: "gerant", prepare: settle },
+  {
+    name: "salon-tableau-de-bord-mois-dernier",
+    path: "/salon?periode=mois-dernier",
+    as: "gerant",
+    prepare: settle,
+    on: ["bureau"],
+  },
+  { name: "salon-journee-coiffeur", path: "/salon", as: "coiffeur", prepare: settle },
+  { name: "salon-agenda-aujourdhui", path: agendaOf(landing), as: "gerant", viewportOnly: true },
+  { name: "salon-agenda-samedi", path: agendaOf(saturday), as: "gerant" },
+  { name: "salon-agenda-coiffeur", path: agendaOf(saturday), as: "coiffeur", viewportOnly: true },
+  { name: "salon-semaine-equipe", path: agendaOf(saturday, "&vue=semaine"), as: "gerant" },
+  {
+    name: "salon-semaine-coiffeur",
+    path: agendaOf(saturday, "&vue=semaine&coiffeur=malo"),
+    as: "gerant",
+  },
+  {
+    name: "salon-rendez-vous-detail",
+    path: agendaOf(saturday),
+    as: "gerant",
+    prepare: async (page) => {
+      await firstAppointment(page).click();
+      await page.getByRole("dialog").waitFor();
+      await settle(page);
+    },
+    viewportOnly: true,
+  },
+  {
+    name: "salon-deplacer",
+    path: agendaOf(saturday),
+    as: "gerant",
+    prepare: async (page) => {
+      await firstAppointment(page).click();
+      await openDialog(page, "Déplacer…");
+      await page.getByRole("combobox", { name: "Heure" }).selectOption({ index: 12 });
+      await settle(page);
+    },
+    viewportOnly: true,
+  },
+  {
+    name: "salon-creation",
+    path: agendaOf(saturday),
+    as: "gerant",
+    prepare: async (page) => {
+      await openDialog(page, "Rendez-vous");
+      await page.getByRole("combobox", { name: "Chercher un client" }).fill("mar");
+      await page.getByRole("option").first().waitFor();
+    },
+    viewportOnly: true,
+  },
+  {
+    name: "salon-creation-conflit",
+    path: agendaOf(saturday),
+    as: "gerant",
+    prepare: async (page) => {
+      await openDialog(page, "Rendez-vous");
+      await page.getByRole("combobox", { name: "Coiffeur" }).selectOption({ label: "Séverin" });
+      await page.getByRole("checkbox", { name: /^Coupe homme/ }).check();
+      const taken = page.getByRole("combobox", { name: "Heure" }).locator("option", { hasText: "pris" });
+      await page
+        .getByRole("combobox", { name: "Heure" })
+        .selectOption(await taken.nth(2).getAttribute("value"));
+      await page.getByRole("region", { name: "Horaire" }).scrollIntoViewIfNeeded();
+      await settle(page);
+    },
+    viewportOnly: true,
+  },
+  {
+    name: "salon-glisser",
+    path: agendaOf(nextDay(3)),
+    as: "gerant",
+    prepare: (page) => dragOver(page, 0),
+    viewportOnly: true,
+    on: ["bureau", "tablette"],
+  },
+  {
+    name: "salon-glisser-refus",
+    path: agendaOf(nextDay(3)),
+    as: "gerant",
+    prepare: (page) => dragOver(page, 1),
+    viewportOnly: true,
+    on: ["bureau", "tablette"],
+  },
+  {
+    name: "salon-conflit-refuse",
+    path: agendaOf(nextDay(3)),
+    as: "gerant",
+    prepare: async (page) => {
+      await dragOver(page, 1);
+      await page.mouse.up();
+      await settle(page);
+    },
+    viewportOnly: true,
+    on: ["bureau"],
+  },
+  {
+    name: "salon-bloquer",
+    path: agendaOf(saturday),
+    as: "gerant",
+    prepare: (page) => openDialog(page, /^Bloquer/, false),
+    viewportOnly: true,
+  },
+  { name: "salon-clients", path: "/salon/clients", as: "gerant", prepare: settle },
+  { name: "salon-clients-recherche", path: "/salon/clients?q=fab&tri=depense", as: "gerant", prepare: settle },
+  { name: "salon-clients-vide", path: "/salon/clients?q=zzzz", as: "gerant", prepare: settle, on: ["telephone"] },
+  { name: "salon-fiche-client", path: `/salon/clients/${regular.id}`, as: "gerant", prepare: settle },
+  { name: "salon-prestations", path: "/salon/prestations", as: "gerant", prepare: settle },
+  {
+    name: "salon-prestation-edition",
+    path: "/salon/prestations",
+    as: "gerant",
+    prepare: (page) => openDialog(page, "Modifier Coupe homme"),
+    viewportOnly: true,
+  },
+  { name: "salon-equipe", path: "/salon/equipe?coiffeur=malo", as: "gerant", prepare: settle },
+  {
+    name: "salon-equipe-impact",
+    path: "/salon/equipe?coiffeur=malo",
+    as: "gerant",
+    prepare: async (page) => {
+      await page.getByRole("checkbox", { name: /^Coupe homme/ }).uncheck();
+      await page.getByRole("button", { name: /Enregistrer les prestations/ }).click();
+      await page.getByRole("dialog").waitFor();
+      await settle(page);
+    },
+    viewportOnly: true,
+  },
+  { name: "salon-reglages", path: "/salon/reglages", as: "gerant", prepare: settle },
+  { name: "salon-courriels", path: "/salon/courriels", as: "gerant", prepare: settle },
+  {
+    name: "salon-menu-plus",
+    path: "/salon/agenda",
+    as: "gerant",
+    prepare: (page) => page.getByRole("button", { name: "Plus" }).click(),
+    viewportOnly: true,
+    on: ["telephone"],
+  },
+];
 
 const SCENES: Scene[] = [
   { name: "accueil", path: "/" },
@@ -129,20 +320,7 @@ const SCENES: Scene[] = [
     },
     viewportOnly: true,
   },
-  { name: "salon-tableau-de-bord", path: "/salon", as: "gerant" },
-  { name: "salon-agenda", path: "/salon/agenda", as: "gerant" },
-  { name: "salon-reglages", path: "/salon/reglages", as: "gerant" },
-  {
-    name: "salon-menu-plus",
-    path: "/salon/agenda",
-    as: "gerant",
-    prepare: async (page) => {
-      const more = page.getByRole("button", { name: "Plus" });
-      if (await more.isVisible()) await more.click();
-    },
-    viewportOnly: true,
-  },
-  { name: "salon-agenda-coiffeur", path: "/salon/agenda", as: "coiffeur" },
+  ...SALON_SCENES,
 ];
 
 async function signIn(page: Page, profile: Profile): Promise<void> {
@@ -151,7 +329,7 @@ async function signIn(page: Page, profile: Profile): Promise<void> {
   await page.waitForURL(/\/(salon|compte)/);
 }
 
-async function capture(browser: Browser, scene: Scene, device: keyof typeof VIEWPORTS) {
+async function capture(browser: Browser, scene: Scene, device: Device) {
   const viewport = VIEWPORTS[device];
   const context = await browser.newContext({
     viewport,
@@ -205,15 +383,23 @@ async function capture(browser: Browser, scene: Scene, device: keyof typeof VIEW
   await context.close();
 }
 
+const ALL = Object.keys(VIEWPORTS) as Device[];
 const filter = process.argv[2] ?? "";
 const scenes = SCENES.filter((scene) => scene.name.includes(filter));
 if (!filter) await rm(OUTPUT, { recursive: true, force: true });
 await mkdir(OUTPUT, { recursive: true });
 
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({
+  channel: "chrome",
+  // Champs de date et d'heure du système en français.
+  args: ["--lang=fr-FR"],
+  env: { ...process.env, LANGUAGE: "fr_FR" } as Record<string, string>,
+});
 try {
   for (const scene of scenes) {
-    for (const device of Object.keys(VIEWPORTS) as (keyof typeof VIEWPORTS)[]) {
+    const isSalon = scene.name.startsWith("salon-");
+    const devices = scene.on ?? (isSalon ? ALL : ALL.filter((device) => device !== "tablette"));
+    for (const device of devices) {
       await capture(browser, scene, device);
     }
   }
