@@ -207,7 +207,7 @@ describe("sans préférence", () => {
   });
 
   it("se rabat sur le seul coiffeur libre", async () => {
-    await book({ stylistId: salon.malo.id, startsAt: at(TUESDAY, "10") });
+    await book({ stylistId: salon.malo.id, startsAt: at(TUESDAY, "10"), customer: guest("Paul") });
     await book({ stylistId: salon.ines.id, startsAt: at(TUESDAY, "14") });
     await book({ stylistId: salon.ines.id, startsAt: at(TUESDAY, "15") });
     const appointment = await book({ stylistId: null });
@@ -216,7 +216,7 @@ describe("sans préférence", () => {
 
   it("refuse quand toute l'équipe est prise", async () => {
     await book();
-    await book({ stylistId: salon.malo.id });
+    await book({ stylistId: salon.malo.id, customer: guest("Paul") });
     await expect(book({ stylistId: null })).rejects.toMatchObject(refusedWith("slot_taken"));
   });
 });
@@ -261,6 +261,18 @@ describe("validations simultanées", () => {
     expect(booked).toHaveLength(2);
     const stylistIds = (await allAppointments()).map((appointment) => appointment.stylistId);
     expect(new Set(stylistIds)).toEqual(new Set([salon.ines.id, salon.malo.id]));
+  });
+
+  it("n'enregistre qu'une fois un formulaire envoyé deux fois sans préférence", async () => {
+    const { booked, errors } = await settle([book({ stylistId: null }), book({ stylistId: null })]);
+    expect(booked).toHaveLength(1);
+    expect(errors).toEqual([expect.objectContaining(refusedWith("already_booked"))]);
+    expect(await allAppointments()).toHaveLength(1);
+  });
+
+  it("laisse le salon prendre deux rendez-vous simultanés pour une même fiche", async () => {
+    await book();
+    await expect(book({ stylistId: salon.malo.id, origin: "phone" })).resolves.toBeDefined();
   });
 
   it("tient sous dix demandes pour deux coiffeurs", async () => {
@@ -371,6 +383,15 @@ describe("déplacement", () => {
       options,
     );
     expect(moved.startsAt).toEqual(at(TUESDAY, "10:15"));
+  });
+
+  it("ne met pas le client en deux endroits à la fois", async () => {
+    await book();
+    const { id } = await book({ stylistId: salon.malo.id, startsAt: at(TUESDAY, "14") });
+    const move = (channel: "client" | "salon") =>
+      rescheduleAppointment(database, { appointmentId: id, startsAt: at(TUESDAY, "10:30"), channel }, options);
+    await expect(move("client")).rejects.toMatchObject(refusedWith("already_booked"));
+    await expect(move("salon")).resolves.toBeDefined();
   });
 
   it("refuse un créneau pris et laisse le rendez-vous en place", async () => {

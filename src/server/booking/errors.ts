@@ -3,6 +3,8 @@ import type { SlotRefusal } from "@/domain/booking";
 export type BookingErrorCode =
   | SlotRefusal
   | "service_unavailable"
+  | "already_booked"
+  | "unknown_customer"
   | "not_found"
   | "not_modifiable"
   | "too_late_to_change"
@@ -21,6 +23,9 @@ const MESSAGES: Record<BookingErrorCode, string> = {
   stylist_absent: "Le coiffeur est absent à cet horaire.",
   slot_taken: "Ce créneau vient d’être pris. Choisissez un autre horaire.",
   service_unavailable: "Une des prestations choisies n’est plus proposée.",
+  already_booked:
+    "Vous avez déjà un rendez-vous à cette heure-là. Choisissez un autre horaire, ou appelez le salon pour venir à plusieurs.",
+  unknown_customer: "Cette fiche client est introuvable.",
   not_found: "Ce rendez-vous est introuvable.",
   not_modifiable: "Ce rendez-vous ne peut plus être modifié.",
   too_late_to_change:
@@ -64,6 +69,7 @@ const SLOT_REFUSALS: readonly BookingErrorCode[] = [
   "outside_hours",
   "stylist_absent",
   "slot_taken",
+  "already_booked",
 ];
 
 /** Vrai si choisir un autre horaire suffit pour que la demande aboutisse. */

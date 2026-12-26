@@ -12,7 +12,7 @@
  *
  * Les fonctions ne vérifient pas les droits : c'est le rôle des actions serveur.
  */
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, gt, lt, ne, sql } from "drizzle-orm";
 import type { Database, Transaction } from "@/db";
 import { PG, postgresError } from "@/db/errors";
 import {
@@ -131,6 +131,33 @@ function chooseStylist(
   throw new BookingError(first);
 }
 
+/**
+ * Une personne n'a pas deux rendez-vous à la même heure. Le créneau protège le
+ * coiffeur, pas elle : sans préférence, un formulaire envoyé deux fois
+ * trouverait un second coiffeur. Le salon, lui, garde la main.
+ */
+async function assertCustomerFree(
+  transaction: Transaction,
+  customerId: string,
+  { startsAt, endsAt }: Pick<Appointment, "startsAt" | "endsAt">,
+  movedId?: string,
+): Promise<void> {
+  const [other] = await transaction
+    .select({ id: appointments.id })
+    .from(appointments)
+    .where(
+      and(
+        eq(appointments.customerId, customerId),
+        eq(appointments.status, "confirmed"),
+        lt(appointments.startsAt, endsAt),
+        gt(appointments.endsAt, startsAt),
+        movedId ? ne(appointments.id, movedId) : undefined,
+      ),
+    )
+    .limit(1);
+  if (other) throw new BookingError("already_booked");
+}
+
 async function lockAppointment(
   transaction: Transaction,
   appointmentId: string,
@@ -209,7 +236,11 @@ export async function createAppointment(
     );
 
     const customer = await resolveCustomer(transaction, input.customer, now);
-    if (!customer) throw new BookingError("not_found");
+    if (!customer) throw new BookingError("unknown_customer");
+    const endsAt = addMinutes(input.startsAt, totals.durationMinutes);
+    if (channel === "client") {
+      await assertCustomerFree(transaction, customer.id, { startsAt: input.startsAt, endsAt });
+    }
 
     const [appointment] = await transaction
       .insert(appointments)
@@ -220,7 +251,7 @@ export async function createAppointment(
         stylistId,
         anyStylist: input.stylistId === null,
         startsAt: input.startsAt,
-        endsAt: addMinutes(input.startsAt, totals.durationMinutes),
+        endsAt,
         blockedUntil: addMinutes(input.startsAt, totals.blockedMinutes),
         origin: input.origin,
         totalPriceCents: totals.priceCents,
@@ -286,13 +317,19 @@ export async function rescheduleAppointment(
       input.startsAt.getTime() === appointment.startsAt.getTime();
     if (isUnchanged) return appointment;
 
+    const endsAt = addMinutes(input.startsAt, totals.durationMinutes);
+    if (input.channel === "client") {
+      const target = { startsAt: input.startsAt, endsAt };
+      await assertCustomerFree(transaction, appointment.customerId, target, appointment.id);
+    }
+
     const [updated] = await transaction
       .update(appointments)
       .set({
         stylistId,
         anyStylist: input.stylistId === undefined ? appointment.anyStylist : requested === null,
         startsAt: input.startsAt,
-        endsAt: addMinutes(input.startsAt, totals.durationMinutes),
+        endsAt,
         blockedUntil: addMinutes(input.startsAt, totals.blockedMinutes),
         updatedAt: now,
       })
