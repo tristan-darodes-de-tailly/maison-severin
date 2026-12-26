@@ -39,8 +39,9 @@ import { queueEmails } from "../mail/outbox";
 import { loadActiveServices } from "./availability";
 import { resolveCustomer, type BookingCustomer } from "./customers";
 import { BookingError } from "./errors";
-import { createManageToken, createReference } from "./identifiers";
+import { createManageToken, createReference, isManageToken } from "./identifiers";
 import { loadPlanning, loadSettings } from "./planning";
+import { loadReschedulePlan } from "./reschedule-plan";
 
 const MAX_ATTEMPTS = 3;
 const RETRYABLE: string[] = [PG.exclusionViolation, PG.uniqueViolation, PG.deadlockDetected];
@@ -266,32 +267,15 @@ export async function rescheduleAppointment(
     const appointment = await lockAppointment(transaction, input.appointmentId);
     assertChangeable(appointment, settings, input.channel, now);
 
-    const lines = await transaction
-      .select()
-      .from(appointmentLines)
-      .where(eq(appointmentLines.appointmentId, appointment.id));
-    const totals = sumServices(lines);
-    const serviceIds = lines.map((line) => line.serviceId ?? `retired:${line.id}`);
-
-    const planning = await loadPlanning(transaction, settings, {
-      from: date,
-      to: date,
-      ignoreAppointmentId: appointment.id,
-    });
-    // Le coiffeur déjà prévu garde le rendez-vous même si, depuis, la
-    // prestation a quitté le catalogue ou sa liste.
-    const planningWithCurrent: SalonPlanning = {
-      ...planning,
-      stylists: planning.stylists.map((stylist) =>
-        stylist.id === appointment.stylistId
-          ? { ...stylist, serviceIds: [...stylist.serviceIds, ...serviceIds] }
-          : stylist,
-      ),
-    };
-
+    const { serviceIds, totals, planning } = await loadReschedulePlan(
+      transaction,
+      settings,
+      appointment,
+      { from: date, to: date },
+    );
     const requested = input.stylistId === undefined ? appointment.stylistId : input.stylistId;
     const stylistId = chooseStylist(
-      planningWithCurrent,
+      planning,
       { serviceIds, blockedMinutes: totals.blockedMinutes, stylistId: requested },
       input.startsAt,
       now,
@@ -369,8 +353,7 @@ export async function setAttendance(
 
 /** Rendez-vous désigné par le secret de son lien personnel. */
 export async function findByManageToken(database: Database, token: string) {
-  // Un jeton mal formé ne mérite pas une requête.
-  if (!/^[\w-]{43}$/.test(token)) return null;
+  if (!isManageToken(token)) return null;
   const appointment = await database.query.appointments.findFirst({
     where: eq(appointments.manageToken, token),
     with: {

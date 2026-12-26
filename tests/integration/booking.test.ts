@@ -4,6 +4,7 @@ import { postgresError } from "@/db/errors";
 import * as schema from "@/db/schema";
 import { addMinutes, dayBounds } from "@/lib/time";
 import { getAvailableDays, getDaySlots, getNextSlot } from "@/server/booking/availability";
+import { getBookingCalendar, getRescheduleCalendar } from "@/server/booking/calendar";
 import type { BookingErrorCode } from "@/server/booking/errors";
 import {
   cancelAppointment,
@@ -586,6 +587,29 @@ describe("lecture des disponibilités", () => {
     expect(days[1].slotCount).toBeGreaterThan(0);
     // Samedi à 10 h, délai de 2 heures : la pause passe, puis 13 h convient.
     expect((await getNextSlot(database, query, NOW))?.start).toEqual(at("2027-01-09", "13"));
+  });
+
+  it("donne au sélecteur les créneaux de chaque coiffeur, en heures du salon", async () => {
+    await book({ startsAt: at(TUESDAY, "9") });
+    const { days } = await getBookingCalendar(database, [salon.cut.id], NOW);
+    const tuesday = days.find((day) => day.date === TUESDAY)!;
+    expect(days).toHaveLength(61);
+    expect(tuesday.present).toEqual(["ines", "malo"]);
+    expect(tuesday.slots[0]).toEqual({ minutes: 540, stylists: ["malo"] });
+    expect(tuesday.slots.find((slot) => slot.minutes === 600)?.stylists).toEqual(["ines", "malo"]);
+    expect(days.find((day) => day.date === "2027-01-10")).toEqual({
+      date: "2027-01-10",
+      isOpen: false,
+      present: [],
+      slots: [],
+    });
+  });
+
+  it("rend son propre créneau au rendez-vous que l'on déplace", async () => {
+    const appointment = await book({ startsAt: at(TUESDAY, "9") });
+    const { days } = await getRescheduleCalendar(database, appointment, NOW);
+    const tuesday = days.find((day) => day.date === TUESDAY)!;
+    expect(tuesday.slots[0]).toEqual({ minutes: 540, stylists: ["ines", "malo"] });
   });
 
   it("refuse un jeton de gestion mal formé ou inconnu", async () => {

@@ -16,3 +16,8 @@ export function createReference(pick: (max: number) => number = randomInt): stri
 export function createManageToken(): string {
   return randomBytes(32).toString("base64url");
 }
+
+/** Écarte sans requête un jeton qui n'a pas la bonne forme. */
+export function isManageToken(token: string): boolean {
+  return /^[\w-]{43}$/.test(token);
+}
