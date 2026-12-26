@@ -3,8 +3,6 @@ import { SALON_TIME_ZONE, type LocalDate } from "./time";
 const euros = new Intl.NumberFormat("fr-FR", {
   style: "currency",
   currency: "EUR",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
   trailingZeroDisplay: "stripIfInteger",
 });
 
