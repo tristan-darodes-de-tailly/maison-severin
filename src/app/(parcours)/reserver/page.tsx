@@ -1,30 +1,35 @@
 import type { Metadata } from "next";
-import { Phone } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { formatPhone } from "@/lib/format";
-import { getSalon } from "@/server/salon/public-data";
+import { Suspense } from "react";
+import { BookingFlow, BookingFlowFallback } from "@/components/booking/booking-flow";
+import { getBookingAccount } from "@/server/account/profile";
+import { getCatalogue, getSalon, getTeam } from "@/server/salon/public-data";
 
-export const metadata: Metadata = { title: "Prendre rendez-vous" };
+export const metadata: Metadata = {
+  title: "Prendre rendez-vous",
+  description: "Choisissez vos prestations, votre coiffeur et votre créneau. Sans compte, en une minute.",
+};
 
 export default async function BookingPage() {
-  const salon = await getSalon();
+  const [catalogue, team, salon] = await Promise.all([getCatalogue(), getTeam(), getSalon()]);
+  const services = catalogue.flatMap((category) => category.services);
+  const { phone, slotStepMinutes, cancellationLimitMinutes } = salon;
   return (
-    <div className="container-page max-w-4xl py-10 md:py-16">
-      <h1 className="mb-8 font-brand text-title">Prendre rendez-vous</h1>
-      <EmptyState
-        title="La réservation en ligne ouvre bientôt"
-        action={
-          <Button asChild size="lg">
-            <a href={`tel:${salon.phone}`}>
-              <Phone aria-hidden />
-              {formatPhone(salon.phone)}
-            </a>
-          </Button>
-        }
-      >
-        En attendant, appelez-nous&nbsp;: nous trouverons un créneau ensemble.
-      </EmptyState>
+    <div className="container-page pt-1 md:pt-8">
+      <Suspense fallback={<BookingFlowFallback />}>
+        <BookingFlow
+          catalogue={catalogue}
+          team={team.map(({ slug, firstName, title, pattern, serviceIds }) => ({
+            slug,
+            firstName,
+            title,
+            pattern,
+            services: services.filter(({ id }) => serviceIds.includes(id)).map((service) => service.slug),
+          }))}
+          salon={{ phone, slotStepMinutes, cancellationLimitMinutes }}
+          // Lu en parallèle, attendu seulement à la dernière étape.
+          account={getBookingAccount()}
+        />
+      </Suspense>
     </div>
   );
 }

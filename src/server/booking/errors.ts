@@ -37,3 +37,18 @@ export class BookingError extends Error {
     this.name = "BookingError";
   }
 }
+
+const SLOT_REFUSALS: readonly BookingErrorCode[] = [
+  "too_soon",
+  "too_far",
+  "off_grid",
+  "salon_closed",
+  "outside_hours",
+  "stylist_absent",
+  "slot_taken",
+];
+
+/** Vrai si choisir un autre horaire suffit pour que la demande aboutisse. */
+export function isSlotRefusal(code: BookingErrorCode): boolean {
+  return SLOT_REFUSALS.includes(code);
+}
