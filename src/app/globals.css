@@ -60,8 +60,8 @@
   --text-2xl--line-height: 2.15rem;
   --text-title: clamp(2.125rem, 1.45rem + 2.7vw, 3.75rem);
   --text-title--line-height: 1.02;
-  --text-display: clamp(3.125rem, 1.35rem + 7.4vw, 7.5rem);
-  --text-display--line-height: 0.92;
+  --text-display: clamp(2.5rem, 0.7rem + 8.6vw, 7.5rem);
+  --text-display--line-height: 0.94;
 
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
@@ -168,12 +168,17 @@
   }
 }
 
-/* Titres de marque : Bricolage Grotesque, serrée et légèrement étroite. */
+/*
+ * Titres de marque : Bricolage Grotesque, légèrement étroite. Son axe optique
+ * resserre déjà les grands corps : l'interlettrage reste donc proche de zéro,
+ * et l'espace entre les mots est un peu ouverte.
+ */
 @utility font-brand {
   font-family: var(--font-display);
   font-weight: 760;
   font-stretch: 88%;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.008em;
+  word-spacing: 0.05em;
 }
 
 /* Colonne principale des pages publiques. */
