@@ -121,6 +121,44 @@ test.describe("agenda sur tablette", () => {
   });
 });
 
+/**
+ * Glisse au doigt : appui long, déplacement, relâchement. Les événements sont
+ * fabriqués, WebKit n'offrant pas de geste tactile continu à Playwright. Renvoie
+ * `true` si la grille a bien retenu le défilement pendant le geste.
+ */
+async function dragByTouch(page: Page, source: Locator, target: Locator, offset: number): Promise<boolean> {
+  const from = (await source.boundingBox())!;
+  const to = (await target.boundingBox())!;
+  const send = (type: string, x: number, y: number) =>
+    source.evaluate(
+      (element, [type, x, y]) => {
+        const init = { bubbles: true, cancelable: true, clientX: x, clientY: y, isPrimary: true };
+        element.dispatchEvent(new PointerEvent(`pointer${type}`, { ...init, pointerType: "touch", button: 0 }));
+        return type === "move" && !element.dispatchEvent(new Event("touchmove", init));
+      },
+      [type, x, y] as const,
+    );
+  await send("down", from.x + 40, from.y + 10);
+  await page.waitForTimeout(500);
+  const isHeld = await send("move", to.x + 40, to.y + offset + 10);
+  await send("up", to.x + 40, to.y + offset + 10);
+  return isHeld;
+}
+
+test.describe("agenda au doigt", () => {
+  test.use({ viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true });
+
+  test("un appui long saisit le rendez-vous et le dépose ailleurs", async ({ page, sql }) => {
+    const date = await emptyWednesday(sql);
+    await enterAs(page, "gérant");
+    await takeCall(page, { date, firstName: "Ondine", time: "09:00" });
+    const ondine = block(page, "Ondine Verdier");
+    expect(await dragByTouch(page, ondine, lane(page, MALO), 2 * HOUR)).toBe(true);
+    await expect(toast(page, "Rendez-vous déplacé")).toBeVisible();
+    await expect(lane(page, MALO).locator("[data-appointment]")).toHaveAccessibleName(/^Ondine Verdier 11:00/);
+  });
+});
+
 test("pointage au téléphone, puis correction", async ({ page, sql }) => {
   const date = await emptyWednesday(sql);
   await enterAs(page, "coiffeur");
