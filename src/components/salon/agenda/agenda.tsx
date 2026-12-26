@@ -554,8 +554,9 @@ export function Agenda({
   );
 }
 
-/** « 28 déc. » : la date courte, sans le jour de la semaine. */
-const shortDay = (date: LocalDate) => formatLocalDateShort(date).replace(/^\S+\s/, "");
+/** « 28 déc. » : la date courte, sans le jour de la semaine et sans coupure de ligne. */
+const shortDay = (date: LocalDate) =>
+  formatLocalDateShort(date).replace(/^\S+\s/, "").replace(" ", "\u00a0");
 function formatWeek(monday: LocalDate): string {
   const sunday = addDays(monday, 6);
   const isSameMonth = monday.slice(0, 7) === sunday.slice(0, 7);
