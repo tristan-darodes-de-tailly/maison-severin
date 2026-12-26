@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Hors ligne | Maison Séverin</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        align-content: center;
+        padding: 2rem 1.25rem;
+        box-sizing: border-box;
+        background: #fff;
+        color: #0c0e12;
+        font: 1.125rem/1.55 system-ui, sans-serif;
+      }
+      main {
+        width: 100%;
+        max-width: 32rem;
+        margin: 0 auto;
+      }
+      svg {
+        display: block;
+        height: 2.5rem;
+      }
+      h1 {
+        margin: 1.75rem 0 0.75rem;
+        font-size: 2.25rem;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin: 0 0 1.75rem;
+        color: #333b47;
+      }
+      button {
+        min-height: 3.5rem;
+        padding: 0 1.75rem;
+        border: 0;
+        border-radius: 0.625rem;
+        background: #ff4a1c;
+        color: #0c0e12;
+        font: 600 1.125rem system-ui, sans-serif;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #0c0e12;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 27 24" fill="#ff4a1c" aria-hidden="true">
+        <rect width="27" height="3.5" rx="1" />
+        <rect y="2" width="3" height="17" rx="1" />
+        <rect x="4.8" y="2" width="3" height="22" rx="1" />
+        <rect x="9.6" y="2" width="3" height="14" rx="1" />
+        <rect x="14.4" y="2" width="3" height="22" rx="1" />
+        <rect x="19.2" y="2" width="3" height="11" rx="1" />
+        <rect x="24" y="2" width="3" height="19" rx="1" />
+      </svg>
+      <h1>Pas de réseau</h1>
+      <p>
+        Les créneaux changent à chaque instant, il faut une connexion pour les afficher. Cette page
+        se rouvrira toute seule dès son retour.
+      </p>
+      <button type="button" onclick="location.reload()">Réessayer</button>
+    </main>
+    <script>
+      addEventListener("online", () => location.reload());
+    </script>
+  </body>
+</html>

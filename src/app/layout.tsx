@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist } from "next/font/google";
+import { ServiceWorker } from "@/components/service-worker";
 import { ToastProvider } from "@/components/ui/toast";
 import { env } from "@/lib/env";
 import "./globals.css";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
   title: { default: "Maison Séverin, coiffeur et barbier à Lyon", template: "%s | Maison Séverin" },
   description:
     "Réservez votre coupe, votre couleur ou votre barbe en ligne, à toute heure. Salon fictif, application de démonstration.",
+  appleWebApp: { title: "Séverin", statusBarStyle: "default" },
   // Le salon n'existe pas : inutile de le faire apparaître dans les moteurs.
   robots: { index: false, follow: false },
 };
@@ -35,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Aller au contenu
         </a>
         <ToastProvider>{children}</ToastProvider>
+        <ServiceWorker />
       </body>
     </html>
   );
