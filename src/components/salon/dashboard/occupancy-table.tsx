@@ -18,10 +18,10 @@ export function OccupancyTable({ occupancy }: { occupancy: PeriodReport["occupan
   const { weekdays, rows, totals } = occupancy;
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full min-w-[21rem] table-fixed border-separate border-spacing-0.5 text-sm tabular-nums">
+      <table className="w-full min-w-[17rem] table-fixed border-separate border-spacing-0.5 text-sm tabular-nums max-sm:text-xs">
         <caption className="sr-only">Part du temps de travail réservée</caption>
         <colgroup>
-          <col className="w-18" />
+          <col className="w-18 max-sm:w-13" />
         </colgroup>
         <thead>
           <tr className="text-muted">

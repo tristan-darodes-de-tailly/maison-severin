@@ -67,7 +67,8 @@ export function WeekHoursEditor({
     onChange(value.map((range) => (range.key === key ? { ...range, ...change } : range)));
 
   return (
-    <div>
+    // La mise en page suit la largeur de la carte, étroite sur tablette aussi.
+    <div className="@container">
       <ol className="divide-y divide-line border-y border-line">
         {WEEKDAYS.map((weekday) => {
           const day = value.filter((range) => range.weekday === weekday);
@@ -75,11 +76,11 @@ export function WeekHoursEditor({
           const previous = value.filter((range) => range.weekday === weekday - 1);
           const error = errors[`ranges.jour-${weekday}`] ?? errors[`jour-${weekday}`];
           return (
-            <li key={weekday} className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-1 py-2 sm:grid-cols-[6rem_1fr_auto]">
+            <li key={weekday} className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-1 py-2 @min-[32rem]:grid-cols-[6rem_1fr_auto]">
               <span className="flex h-11 items-center font-semibold">{capitalize(name)}</span>
-              <div className={cn("grid gap-2 max-sm:order-3 max-sm:col-span-2", day.length === 0 && "max-sm:-mt-3")}>
+              <div className={cn("grid gap-2 @max-[32rem]:order-3 @max-[32rem]:col-span-2", day.length === 0 && "@max-[32rem]:-mt-3")}>
                 {day.length === 0 && (
-                  <span className="flex items-center text-muted sm:h-11">{offLabel}</span>
+                  <span className="flex items-center text-muted @min-[32rem]:h-11">{offLabel}</span>
                 )}
                 {day.map((range, index) => (
                   <div key={range.key} className="flex items-center gap-2">
@@ -108,12 +109,12 @@ export function WeekHoursEditor({
                 ))}
                 <FieldError>{error}</FieldError>
               </div>
-              <div className="flex gap-1 max-sm:order-2 max-sm:-mr-3">
+              <div className="flex gap-1 @max-[32rem]:order-2 @max-[32rem]:-mr-3">
                 {day.length === 0 && previous.length > 0 && (
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-11"
+                    className="h-11 @max-[32rem]:px-2"
                     onClick={() =>
                       onChange([
                         ...value,
@@ -121,7 +122,7 @@ export function WeekHoursEditor({
                       ])
                     }
                   >
-                    <Copy aria-hidden />
+                    <Copy aria-hidden className="@max-[32rem]:hidden" />
                     Comme {weekdayName(weekday - 1)}
                   </Button>
                 )}

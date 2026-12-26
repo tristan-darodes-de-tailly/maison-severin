@@ -49,13 +49,13 @@ export function WeekList({
               onClick={() => onOpenDay(date)}
               className="flex w-full items-center gap-2 px-4 py-3 text-left focus-visible:-outline-offset-4"
             >
-              <span className="font-semibold">
+              <span className="shrink-0 font-semibold">
                 {capitalize(formatLocalDate(date))}
                 {date === data.today && (
                   <span className="ml-2 rounded-sm bg-vermilion px-1.5 text-sm">aujourd’hui</span>
                 )}
               </span>
-              <span className="ml-auto text-sm text-muted tabular-nums">
+              <span className="ml-auto min-w-0 truncate text-sm text-muted tabular-nums">
                 {isAway ? reason : `${booked.length} rdv`}
               </span>
               <ChevronRight aria-hidden className="size-4.5 shrink-0 text-muted" />

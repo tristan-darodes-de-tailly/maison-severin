@@ -60,14 +60,14 @@ export function ImpactDialog({ action }: { action: SalonActionState }) {
                       <p className="text-sm text-muted">
                         {appointment.services}, avec {appointment.stylistName}
                       </p>
-                      <p className="mt-0.5 text-sm">
+                      <p className="mt-0.5 flex flex-wrap gap-x-3 text-sm">
                         <span className="font-medium text-danger">
                           {REASON[appointment.reason] ?? "À replacer"}
                         </span>
                         {appointment.phone && (
                           <a
                             href={`tel:${appointment.phone}`}
-                            className="ml-3 underline decoration-line-strong underline-offset-4 tabular-nums"
+                            className="whitespace-nowrap underline decoration-line-strong underline-offset-4 tabular-nums"
                           >
                             {formatPhone(appointment.phone)}
                           </a>
