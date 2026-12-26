@@ -4,7 +4,7 @@ import { use, type ComponentProps } from "react";
 import Link from "next/link";
 import { loginPathFor } from "@/lib/auth-routes";
 import { bookingHref, formatClock, type BookingDraft } from "@/lib/booking-draft";
-import { capitalize, formatDuration, formatLocalDate } from "@/lib/format";
+import { capitalize, formatDuration, formatLocalDate, formatPhone } from "@/lib/format";
 import type { BookingAccount } from "@/server/account/profile";
 import { Alert } from "../ui/alert";
 import { TextAreaField, TextField } from "../ui/field";
@@ -43,7 +43,7 @@ export function DetailsStep({
 
   const field = (name: keyof ContactInput) => ({
     name,
-    value: contact[name] ?? (name === "phone" ? account?.phone : null) ?? "",
+    value: contact[name] ?? (name === "phone" ? account?.phone && formatPhone(account.phone) : null) ?? "",
     onChange: (event: { target: { value: string } }) =>
       onContactChange({ ...contact, [name]: event.target.value }),
     error: errors?.[name],
