@@ -63,6 +63,13 @@ describe("redirection après connexion", () => {
       expect(safeNextPath(next)).toBeNull();
     }
   });
+
+  it.each(["/.//evil.example", "/a/..//evil.example", "/%2e//evil.example", "/./\\evil.example"])(
+    "refuse %s, qui devient une adresse externe une fois normalisée",
+    (next) => {
+      expect(safeNextPath(next)).toBeNull();
+    },
+  );
 });
 
 describe("mots de passe", () => {

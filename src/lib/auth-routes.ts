@@ -13,14 +13,16 @@ export function homePathFor(role: UserRole): string {
 
 /**
  * Page demandée avant la connexion, si elle appartient bien à ce site. Écarte
- * les adresses externes (`//site`, `/\site`) glissées dans le lien.
+ * les adresses externes (`//site`, `/\site`) glissées dans le lien, y compris
+ * celles que la normalisation fait apparaître : `/.//site` devient `//site`.
  */
 export function safeNextPath(next: unknown): string | null {
   if (typeof next !== "string" || !next.startsWith("/")) return null;
   const base = "http://interne.invalid";
   try {
     const url = new URL(next, base);
-    return url.origin === base ? url.pathname + url.search : null;
+    const isExternal = url.origin !== base || url.pathname.startsWith("//");
+    return isExternal ? null : url.pathname + url.search;
   } catch {
     return null;
   }
