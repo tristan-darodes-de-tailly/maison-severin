@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { Ban, CalendarX, ChevronLeft, ChevronRight, Plus, RotateCw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import type { AppointmentStatus } from "@/db/schema";
@@ -81,6 +81,19 @@ export function Agenda({
     isPaused: isDragging,
   });
   const now = useNow(seed.data.readAt);
+
+  // Après un déplacement ou une création au clavier, on se retrouve sur le bloc.
+  const isPanelOpen = panel !== null;
+  useEffect(() => {
+    if (isPanelOpen || !highlightedId) return;
+    const timer = setTimeout(() => {
+      if (document.activeElement !== document.body) return;
+      const blocks = document.querySelectorAll<HTMLElement>(`[data-appointment="${highlightedId}"]`);
+      [...blocks].find((block) => block.offsetParent)?.focus({ preventScroll: true });
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [isPanelOpen, highlightedId]);
+
   const notify = useToast();
   const [isPending, startTransition] = useTransition();
   const [appointments, applyChange] = useOptimistic(

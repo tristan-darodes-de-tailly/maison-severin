@@ -380,7 +380,7 @@ function DropGhost({
     >
       <div
         className={cn(
-          "h-full overflow-hidden rounded-b-md border-t-[3px] px-2 text-xs leading-[18px] shadow-overlay ring-2 ring-inset",
+          "h-full overflow-hidden rounded-b-md border-t-[3px] px-2 pt-1 text-xs leading-[18px] shadow-overlay ring-2 ring-inset",
           refusal
             ? "border-danger bg-danger-wash/95 text-danger ring-danger"
             : "border-ink bg-paper/95 ring-ink",
