@@ -42,14 +42,24 @@ export function AppointmentBlock({
   const buffer = total - body;
   const name = nameOf(appointment);
   const services = servicesOf(appointment);
-  const icon = <Icon aria-hidden className={cn("size-3.5 shrink-0", look.text)} strokeWidth={2.25} />;
+  const isCompact = body < THREE_LINES;
+  const isShort = body < TWO_LINES;
+  // Colonne étroite : l'icône du cas ordinaire laisse sa place au nom.
+  const isOrdinary = appointment.status === "confirmed" && !mark;
+  const icon = (
+    <Icon
+      aria-hidden
+      className={cn("size-3.5 shrink-0", look.text, isOrdinary && "@max-[10.5rem]:hidden")}
+      strokeWidth={2.25}
+    />
+  );
+  const time = formatTime(appointment.start);
 
   return (
     <button
       type="button"
       data-appointment={appointment.id}
-      aria-label={`${timesOf(appointment)}, ${name}, ${services}, ${look.label}`}
-      title={body < TWO_LINES ? `${timesOf(appointment)}, ${name}, ${services}` : undefined}
+      title={isCompact ? `${timesOf(appointment)}, ${name}, ${services}` : undefined}
       onClick={onOpen}
       onPointerDown={onPointerDown}
       style={{ ...style, height: total - 2 }}
@@ -67,20 +77,23 @@ export function AppointmentBlock({
           "flex w-full flex-col overflow-hidden border-t-[3px] px-2",
           look.body,
           buffer < 4 && "rounded-b-md",
-          body < TWO_LINES ? "justify-center" : "pt-1",
+          isShort ? "justify-center" : "pt-1",
         )}
         style={{ height: buffer < 4 ? total - 2 : body }}
       >
-        {body < THREE_LINES ? (
+        {isCompact ? (
           <>
             <span className="flex items-center gap-1.5">
               <span className="min-w-0 flex-1 truncate">
-                <span className="tabular-nums">{formatTime(appointment.start)}</span>{" "}
+                <span className={cn("tabular-nums", !isShort && "@max-[10.5rem]:hidden")}>{time} </span>
                 <span className="font-semibold">{name}</span>
               </span>
               {icon}
             </span>
-            {body >= TWO_LINES && <span className="truncate text-soft">{services}</span>}
+            <span className={isShort ? "sr-only" : "truncate text-soft"}>
+              <span className="hidden tabular-nums @max-[10.5rem]:inline">{time} </span>
+              {services}
+            </span>
           </>
         ) : (
           <>
@@ -89,7 +102,7 @@ export function AppointmentBlock({
                 {timesOf(appointment)}
               </span>
               {mark && (
-                <span className={cn("truncate font-semibold @max-[10.5rem]:hidden", look.text)}>
+                <span aria-hidden className={cn("truncate font-semibold @max-[10.5rem]:hidden", look.text)}>
                   {look.label}
                 </span>
               )}
@@ -108,6 +121,7 @@ export function AppointmentBlock({
             </span>
           </>
         )}
+        <span className="sr-only">{look.label}</span>
       </span>
       {buffer >= 4 && (
         <span className={cn("block w-full flex-1 rounded-b-md", look.buffer)} title="Battement" />

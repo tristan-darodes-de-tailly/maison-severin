@@ -8,7 +8,6 @@ import { DayTrack } from "./day-track";
 import { hoursOf, loadOf, zonesOf, type AgendaColumn } from "./geometry";
 
 const percent = (rate: number) => `${Math.round(rate * 100)}\u00a0%`;
-const plural = (count: number) => `${count}\u00a0rendez-vous`;
 
 /** La semaine de tout le salon : une ligne par coiffeur, un peigne par jour. */
 export function WeekOverview({
@@ -32,10 +31,10 @@ export function WeekOverview({
 
   return (
     <div className="overflow-x-auto rounded-lg bg-paper ring-1 ring-line">
-      <table className="w-full min-w-[46rem] table-fixed border-collapse">
+      <table className="w-full min-w-[36rem] table-fixed border-collapse">
         <caption className="sr-only">Semaine de l’équipe : rendez-vous et part du temps réservée</caption>
         <colgroup>
-          <col className="w-24 xl:w-32" />
+          <col className="w-20 xl:w-32" />
         </colgroup>
         <thead>
           <tr>
@@ -49,8 +48,7 @@ export function WeekOverview({
                 <button
                   type="button"
                   onClick={() => onOpenDay(date)}
-                  aria-label={`${formatLocalDate(date)}, ${plural(totals[index])}, ouvrir la journée`}
-                  className="flex w-full items-baseline gap-2 rounded-md px-2.5 py-2.5 hover:bg-canvas"
+                  className="flex w-full items-baseline gap-1.5 rounded-md px-1.5 py-2.5 hover:bg-canvas lg:gap-2 lg:px-2.5"
                 >
                   <span
                     className={cn(
@@ -61,7 +59,10 @@ export function WeekOverview({
                     {Number(date.slice(8))}
                   </span>
                   <span className="text-sm text-muted">{formatWeekdayShort(date)}</span>
-                  <span className="ml-auto text-sm text-muted tabular-nums">{totals[index]}</span>
+                  <span className="ml-auto text-sm text-muted tabular-nums">
+                    {totals[index]}
+                    <span className="sr-only"> rendez-vous</span>
+                  </span>
                 </button>
               </th>
             ))}
@@ -72,7 +73,7 @@ export function WeekOverview({
             <tr key={stylist.id}>
               <th
                 scope="row"
-                className="border-b border-line px-4 text-left align-middle font-semibold"
+                className="border-b border-line px-3 text-left xl:px-4 align-middle font-semibold"
               >
                 {stylist.firstName}
               </th>
@@ -85,22 +86,20 @@ export function WeekOverview({
                     <button
                       type="button"
                       onClick={() => onOpenDay(column.date, stylist.id)}
-                      aria-label={`${stylist.firstName}, ${formatLocalDate(column.date)} : ${
-                        isAway
-                          ? (reason ?? "absent")
-                          : `${plural(count)}${rate === null ? "" : `, ${percent(rate)} du temps réservé`}`
-                      }`}
                       className={cn(
-                        "flex h-full min-h-24 w-full flex-col rounded-md px-2.5 py-3 text-left text-sm transition-colors hover:bg-canvas",
+                        "flex h-full min-h-24 w-full flex-col rounded-md px-1.5 py-3 text-left lg:px-2.5 text-sm transition-colors hover:bg-canvas",
                         isAway && "hatched items-center justify-center bg-canvas/70 text-muted",
                       )}
                     >
+                      <span className="sr-only">
+                        {stylist.firstName}, {formatLocalDate(column.date)}
+                      </span>
                       {isAway ? (
                         <span className="rounded-sm bg-canvas px-1.5 text-center">{reason ?? "Absent"}</span>
                       ) : (
                         <>
                           <DayTrack data={data} column={column} hours={hours} />
-                          <span className="mt-auto flex w-full items-baseline justify-between gap-2 pt-3 tabular-nums">
+                          <span className="mt-auto flex w-full flex-wrap items-baseline justify-between gap-x-2 pt-3 tabular-nums">
                             <strong className="font-semibold">{count} rdv</strong>
                             {rate !== null && <span className="text-muted">{percent(rate)}</span>}
                           </span>

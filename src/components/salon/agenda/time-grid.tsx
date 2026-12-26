@@ -149,7 +149,7 @@ export function TimeGrid({
     >
       <div
         className="grid min-w-max"
-        style={{ gridTemplateColumns: `${GUTTER_WIDTH}px repeat(${columns.length}, minmax(9rem, 1fr))` }}
+        style={{ gridTemplateColumns: `${GUTTER_WIDTH}px repeat(${columns.length}, minmax(7.5rem, 1fr))` }}
       >
         <div
           className="sticky top-0 left-0 z-30 border-b border-line-strong bg-paper"

@@ -313,7 +313,7 @@ export function Agenda({
 
   return (
     <>
-      <header className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+      <header className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3 xl:gap-x-4">
         <div className="flex items-center gap-1.5 max-md:order-2">
           <Button
             variant="outline"
@@ -369,11 +369,11 @@ export function Agenda({
           {blockable.length > 0 && (
             <Button
               variant="outline"
-              className="max-md:ml-auto max-md:size-11 max-md:px-0"
+              className="max-xl:size-11 max-xl:px-0 max-md:ml-auto"
               onClick={() => setPanel({ kind: "block" })}
             >
               <Ban aria-hidden />
-              <span className="max-md:sr-only">Bloquer</span>
+              <span className="max-xl:sr-only">Bloquer</span>
             </Button>
           )}
           <Button className="max-md:hidden" onClick={() => startCreation()}>
@@ -382,7 +382,7 @@ export function Agenda({
           </Button>
         </div>
         {view.mode === "week" && (
-          <div className="basis-full max-md:order-4">
+          <div className="min-w-0 basis-full max-md:order-4">
             <SelectStylist
               stylists={data.stylists}
               value={requested}
