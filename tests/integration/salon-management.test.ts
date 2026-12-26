@@ -237,6 +237,14 @@ describe("catalogue", () => {
     expect(await namesIn()).toContain("Coupe signature");
   });
 
+  it("refuse un coiffeur disparu", async () => {
+    const unknown = "00000000-0000-4000-8000-000000000000";
+    await expect(
+      saveService(database, serviceInput({ stylistIds: [salon.ines.id, unknown] }), options),
+    ).rejects.toMatchObject({ name: "SalonError" });
+    expect(await namesIn()).toHaveLength(3);
+  });
+
   it("ne supprime pas une prestation qui a servi, mais la désactive", async () => {
     await book();
     await expect(deleteService(database, salon.cut.id)).rejects.toThrow("désactivez-la");

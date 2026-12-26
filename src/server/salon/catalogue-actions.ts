@@ -43,10 +43,14 @@ export async function submitService(input: z.input<typeof serviceInput>): Promis
   await requireOwner();
   const parsed = serviceInput.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const { acceptedIds, price, ...values } = parsed.data;
+  const { acceptedIds, price, stylistIds, ...values } = parsed.data;
   return publish(
     await attempt(async () => {
-      await saveService(db(), { ...values, priceCents: price }, { acceptedIds });
+      await saveService(
+        db(),
+        { ...values, priceCents: price, stylistIds: [...new Set(stylistIds)] },
+        { acceptedIds },
+      );
     }),
   );
 }

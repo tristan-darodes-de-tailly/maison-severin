@@ -152,6 +152,14 @@ describe("actions réservées au gérant", () => {
     }
   });
 
+  it("supportent un coiffeur coché deux fois", async () => {
+    await enter("owner");
+    const { cut, ines } = salon;
+    const input = validInputs().submitService as Parameters<typeof catalogueActions.submitService>[0];
+    const result = await catalogueActions.submitService({ ...input, id: cut.id, stylistIds: [ines.id, salon.malo.id, ines.id] });
+    expect(result).toEqual({ ok: true });
+  });
+
   it("rendent les rendez-vous touchés au lieu d'écrire", async () => {
     await enter("owner");
     const result = await teamActions.submitSkills({ stylistId: salon.ines.id, serviceIds: [] });

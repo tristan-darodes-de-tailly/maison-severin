@@ -5,6 +5,7 @@ import {
   appointmentLines,
   serviceCategories,
   services,
+  stylists,
   stylistServices,
   type Service,
 } from "@/db/schema";
@@ -97,6 +98,11 @@ export function saveService(
       .from(serviceCategories)
       .where(eq(serviceCategories.id, values.categoryId));
     if (!category) throw unknownCategory();
+
+    const team = await transaction.select({ id: stylists.id }).from(stylists);
+    if (stylistIds.some((stylistId) => !team.some((stylist) => stylist.id === stylistId))) {
+      throw new SalonError("Un des coiffeurs n’existe plus. Rechargez la page.");
+    }
 
     const siblings = await transaction
       .select({ id: services.id, position: services.position })
