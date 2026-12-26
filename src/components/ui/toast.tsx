@@ -84,6 +84,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             "fixed inset-x-4 top-[calc(1rem+env(safe-area-inset-top))] z-60 grid gap-2 outline-none",
             "md:inset-x-auto md:top-auto md:right-[max(1.5rem,env(safe-area-inset-right))] md:bottom-[max(1.5rem,env(safe-area-inset-bottom))] md:w-96",
             // À côté d'un panneau latéral ouvert, dont le pied porte les boutons.
+            "md:max-lg:[body:has([data-placement=side])_&]:bottom-24",
             "[body:has([data-placement=side])_&]:lg:right-[calc(27rem+1.5rem)]",
           )}
         />
