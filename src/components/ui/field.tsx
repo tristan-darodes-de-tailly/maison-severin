@@ -86,7 +86,8 @@ export function TextField({
   const { id, control } = useField({ hint, error, optional });
   return (
     <FieldFrame {...{ id, label, hint, error, optional, className }}>
-      <input {...props} {...control} className={cn(CONTROL, "h-12 px-3.5")} />
+      {/* Sans apparence native, un champ de date tient dans sa colonne sur iPhone. */}
+      <input {...props} {...control} className={cn(CONTROL, "h-12 min-w-0 appearance-none px-3.5")} />
     </FieldFrame>
   );
 }

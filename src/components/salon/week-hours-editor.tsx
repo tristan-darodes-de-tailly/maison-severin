@@ -169,7 +169,7 @@ function TimeInput({
       aria-invalid={isInvalid || undefined}
       value={value}
       onChange={(event) => onChange(event.currentTarget.value)}
-      className="h-11 w-26 rounded-md bg-paper px-3 [&::-webkit-calendar-picker-indicator]:hidden tabular-nums ring-1 ring-line-strong ring-inset hover:ring-ink focus:ring-2 focus:ring-ink focus:outline-none aria-invalid:bg-danger-wash aria-invalid:ring-2 aria-invalid:ring-danger"
+      className="h-11 w-26 appearance-none rounded-md bg-paper px-3 [&::-webkit-calendar-picker-indicator]:hidden tabular-nums ring-1 ring-line-strong ring-inset hover:ring-ink focus:ring-2 focus:ring-ink focus:outline-none aria-invalid:bg-danger-wash aria-invalid:ring-2 aria-invalid:ring-danger"
     />
   );
 }
