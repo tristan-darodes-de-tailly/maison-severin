@@ -66,7 +66,7 @@ export async function MyDay({ firstName, stylistId }: { firstName: string; styli
           {unchecked.count} rendez-vous à pointer
         </Link>
       )}
-      <div className="grid gap-5 lg:grid-cols-[1fr_1.7fr]">
+      <div className="grid gap-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1fr_1.7fr]">
         <NextCard upcoming={upcoming} today={data.today} />
         <Card>
           <CardTitle>

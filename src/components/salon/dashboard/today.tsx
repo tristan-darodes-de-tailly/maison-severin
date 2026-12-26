@@ -53,7 +53,7 @@ export async function TodaySection() {
           </Notice>
         )}
       </div>
-      <div className="grid gap-5 lg:grid-cols-[1.7fr_1fr]">
+      <div className="grid gap-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.7fr_1fr]">
         <DayCard data={data} now={now.getTime()} />
         <NextCard upcoming={upcoming} today={data.today} showStylist />
       </div>

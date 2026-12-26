@@ -18,9 +18,7 @@ const OPTIONS: { key: PeriodKey; label: string; name?: string }[] = [
 ];
 const TOP = 6;
 
-/** « 1er nov. », « 26 nov. » */
-const shortDay = (date: string) =>
-  formatLocalDateShort(date).replace(/^\S+\s/, "").replace(/^1\s/, "1er\u00a0");
+const shortDay = (date: string) => formatLocalDateShort(date).replace(/^\S+\s/, "");
 const rangeOf = ({ from, to }: DateRange) => `${shortDay(from)} au ${shortDay(to)}`;
 /** Au-delà de la centaine d'euros, les centimes n'apprennent rien. */
 const wholeEuros = (cents: number) => formatPrice(Math.round(cents / 100) * 100);
@@ -100,7 +98,7 @@ export async function PeriodSection({ searchParams }: { searchParams: Promise<{ 
         </FigureTile>
       </dl>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2 xl:grid-cols-[1.25fr_1fr_1fr]">
+      <div className="mt-5 grid gap-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-2 xl:grid-cols-[1.25fr_1fr_1fr]">
         <Card className="lg:max-xl:col-span-2">
           <CardTitle>Remplissage par jour</CardTitle>
           <p className="mt-0.5 mb-4 text-sm text-muted">Part du temps de travail réservée.</p>

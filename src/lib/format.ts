@@ -29,9 +29,12 @@ export function formatMinuteOfDay(minutes: number): string {
   return rest === 0 ? `${hours}${NBSP}h` : `${hours}${NBSP}h${NBSP}${String(rest).padStart(2, "0")}`;
 }
 
+/** Le premier du mois se dit et s'écrit « 1er », ce qu'`Intl` ignore. */
+const withOrdinal = (text: string) => text.replace(/(^|\s)1(?=\s\p{L})/u, (_, before) => `${before}1er`);
+
 function formatter(options: Intl.DateTimeFormatOptions) {
   const format = new Intl.DateTimeFormat("fr-FR", { timeZone: SALON_TIME_ZONE, ...options });
-  return (instant: Date | string | number) => format.format(new Date(instant));
+  return (instant: Date | string | number) => withOrdinal(format.format(new Date(instant)));
 }
 
 /** « 14:30 », à l'heure du salon. */
@@ -51,7 +54,7 @@ export const formatShortDate = formatter({ day: "2-digit", month: "2-digit", yea
 /** Une date de calendrier n'a pas de fuseau : elle se lit et s'écrit en UTC. */
 function calendarFormatter(options: Intl.DateTimeFormatOptions) {
   const format = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...options });
-  return (date: LocalDate) => format.format(new Date(`${date}T00:00:00Z`));
+  return (date: LocalDate) => withOrdinal(format.format(new Date(`${date}T00:00:00Z`)));
 }
 
 /** Même rendu que `formatDay`, pour une date de calendrier sans heure. */
