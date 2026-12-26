@@ -28,8 +28,8 @@ export function WeeklyChart({ weeks }: { weeks: WeekActivity[] }) {
           <span aria-hidden className="size-3 rounded-xs bg-line-strong" />À venir
         </li>
       </ul>
-      <div className="-mx-1 mt-4 overflow-x-auto px-1">
-        <ol className="flex sm:min-w-[34rem] border-b border-line-strong">
+      <div className="mt-4">
+        <ol className="flex border-b border-line-strong">
           {weeks.map((week, index) => {
             const total = week.past + week.upcoming;
             return (
@@ -70,7 +70,7 @@ export function WeeklyChart({ weeks }: { weeks: WeekActivity[] }) {
             );
           })}
         </ol>
-        <ol aria-hidden className="mt-1.5 flex sm:min-w-[34rem] text-center text-xs text-muted">
+        <ol aria-hidden className="mt-1.5 flex text-center text-xs text-muted">
           {weeks.map((week, index) => (
             <li
               key={week.monday}
