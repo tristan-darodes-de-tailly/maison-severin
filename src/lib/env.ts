@@ -12,7 +12,7 @@ const schema = z.object({
     .default("http://localhost:3200")
     .transform((url) => url.replace(/\/$/, "")),
   DEMO_MODE: flag,
-  DEMO_RESET_SECRET: z
+  CRON_SECRET: z
     .union([z.literal(""), z.string().min(24)])
     .optional()
     .transform((secret) => secret || null),
