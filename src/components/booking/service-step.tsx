@@ -41,14 +41,10 @@ export function ServiceStep({
       selected.includes(slug) ? selected.filter((other) => other !== slug) : [...selected, slug],
     );
 
-  /** Pourquoi une prestation ne peut pas s'ajouter à la sélection. */
-  const obstacle = (slug: string): string | null => {
-    if (selected.includes(slug)) return null;
-    if (selected.length >= MAX_SERVICES) return `${MAX_SERVICES} prestations au maximum`;
-    return stylistsFor(candidates, [...selected, slug]).length > 0
-      ? null
-      : "Pas avec votre sélection";
-  };
+  const isFull = selected.length >= MAX_SERVICES;
+  const isBlocked = (slug: string) =>
+    !selected.includes(slug) &&
+    (isFull || stylistsFor(candidates, [...selected, slug]).length === 0);
 
   return (
     <>
@@ -67,34 +63,44 @@ export function ServiceStep({
       )}
       <CategoryShortcuts categories={visible} />
       <div className="grid gap-10 pt-2">
-        {visible.map((category) => (
-          <section
-            key={category.slug}
-            id={sectionId(category.slug)}
-            aria-labelledby={`${sectionId(category.slug)}-titre`}
-            className="scroll-mt-20"
-          >
-            <h2 id={`${sectionId(category.slug)}-titre`} className="font-brand text-xl">
-              {category.name}
-            </h2>
-            <p className="text-sm text-muted">{category.description}</p>
-            <ul className="mt-3 border-t border-ink">
-              {category.services.map((service) => (
-                <ServiceRow
-                  key={service.slug}
-                  service={service}
-                  checked={selected.includes(service.slug)}
-                  obstacle={obstacle(service.slug)}
-                  onToggle={() => toggle(service.slug)}
-                />
-              ))}
-            </ul>
-          </section>
-        ))}
+        {visible.map((category) => {
+          // Dite une fois par catégorie, à la place de sa description : rien ne bouge.
+          const hasBlocked = category.services.some(({ slug }) => isBlocked(slug));
+          const noteId = `${sectionId(category.slug)}-note`;
+          return (
+            <section
+              key={category.slug}
+              id={sectionId(category.slug)}
+              aria-labelledby={`${sectionId(category.slug)}-titre`}
+              className="scroll-mt-20"
+            >
+              <h2 id={`${sectionId(category.slug)}-titre`} className="font-brand text-xl">
+                {category.name}
+              </h2>
+              <p id={noteId} className={cn("text-sm", hasBlocked ? "font-medium" : "text-muted")}>
+                {hasBlocked ? (isFull ? FULL_NOTE : SEPARATE_NOTE) : category.description}
+              </p>
+              <ul className="mt-3 border-t border-ink">
+                {category.services.map((service) => (
+                  <ServiceRow
+                    key={service.slug}
+                    service={service}
+                    checked={selected.includes(service.slug)}
+                    blockedBy={isBlocked(service.slug) ? noteId : undefined}
+                    onToggle={() => toggle(service.slug)}
+                  />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
     </>
   );
 }
+
+const FULL_NOTE = `En gris\u00a0: ${MAX_SERVICES} prestations au maximum.`;
+const SEPARATE_NOTE = "En gris\u00a0: à réserver séparément.";
 
 // L'accueil, gardé masqué dans le document, a déjà des ancres `categorie-…`.
 const sectionId = (slug: string) => `choix-${slug}`;
@@ -102,12 +108,13 @@ const sectionId = (slug: string) => `choix-${slug}`;
 function ServiceRow({
   service,
   checked,
-  obstacle,
+  blockedBy,
   onToggle,
 }: {
   service: FlowService;
   checked: boolean;
-  obstacle: string | null;
+  /** Identifiant de la phrase qui explique pourquoi elle ne peut pas s'ajouter. */
+  blockedBy: string | undefined;
   onToggle: () => void;
 }) {
   return (
@@ -115,7 +122,7 @@ function ServiceRow({
       <label
         className={cn(
           "-mx-3 grid grid-cols-[auto_1fr_auto] items-start gap-x-3.5 rounded-md px-3 py-4 transition-colors duration-150 focus-ring-within",
-          obstacle ? "text-muted" : "cursor-pointer hover:bg-canvas",
+          blockedBy ? "text-muted" : "cursor-pointer hover:bg-canvas",
           checked && "bg-vermilion-wash hover:bg-vermilion-wash",
         )}
       >
@@ -123,7 +130,8 @@ function ServiceRow({
           <input
             type="checkbox"
             checked={checked}
-            disabled={obstacle !== null}
+            disabled={blockedBy !== undefined}
+            aria-describedby={blockedBy}
             onChange={onToggle}
             className={cn(
               "peer size-full cursor-[inherit] appearance-none rounded-sm bg-paper ring-1 ring-inset ring-line-strong transition-colors",
@@ -140,7 +148,7 @@ function ServiceRow({
         </span>
         <span>
           <span className="block text-lg leading-snug font-medium text-balance">{service.name}</span>
-          <span className="block text-sm text-muted">{obstacle ?? service.description}</span>
+          <span className="block text-sm text-muted">{service.description}</span>
         </span>
         <span className="text-right tabular-nums">
           <span className="block text-lg leading-snug font-semibold">
