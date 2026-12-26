@@ -130,7 +130,7 @@ export function SummaryBar({ draft, selection, action }: SummaryProps) {
             <span className="flex items-center gap-1.5 text-lg leading-6 font-semibold tabular-nums">
               {formatPrice(priceCents)}
               <span className="font-normal text-muted">{formatDuration(durationMinutes)}</span>
-              <ChevronUp aria-hidden className="size-4 text-muted" />
+              <ChevronUp aria-hidden className="size-4 shrink-0 text-muted max-[22.4rem]:hidden" />
               <span className="sr-only">, voir le détail</span>
             </span>
             <span className="block truncate text-sm text-muted">{context}</span>
