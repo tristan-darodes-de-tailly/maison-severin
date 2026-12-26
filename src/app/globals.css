@@ -63,6 +63,7 @@
   --text-display: clamp(2.5rem, 0.7rem + 8.6vw, 7.5rem);
   --text-display--line-height: 0.94;
 
+  --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
   --radius-lg: 1rem;
