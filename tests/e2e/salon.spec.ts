@@ -175,8 +175,8 @@ test("un coiffeur ajouté entre avec ses identifiants, puis perd l'accès", asyn
     await page.getByRole("textbox", { name: label, exact: true }).fill(value);
   }
   await page.getByRole("button", { name: "Ajouter", exact: true }).click();
-  await expect(toast(page, "Yanis rejoint l’équipe")).toBeVisible();
-  const password = await page.getByRole("dialog").locator("dd").last().innerText();
+  const credentials = page.getByRole("dialog", { name: "Yanis rejoint l’équipe" });
+  const password = await credentials.locator("dd").last().innerText();
   await page.getByRole("button", { name: "C’est noté" }).click();
 
   const context = await browser.newContext({ extraHTTPHeaders: { "x-real-ip": "203.0.113.21" } });
@@ -184,7 +184,7 @@ test("un coiffeur ajouté entre avec ses identifiants, puis perd l'accès", asyn
   const signIn = async () => {
     await own.goto("/connexion");
     await own.getByRole("textbox", { name: "Courriel" }).fill(email);
-    await own.getByLabel("Mot de passe").fill(password);
+    await own.getByRole("textbox", { name: "Mot de passe" }).fill(password);
     await own.getByRole("button", { name: "Se connecter" }).click();
   };
   await signIn();
