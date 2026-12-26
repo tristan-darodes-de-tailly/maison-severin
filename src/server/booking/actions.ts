@@ -207,7 +207,5 @@ export async function cancelByToken(_: CancelState, form: FormData): Promise<Can
     if (!(error instanceof BookingError)) throw error;
     return { message: error.message };
   }
-  // La page se redessine avec le statut « annulé ».
-  refresh();
-  return {};
+  redirect(`/rendez-vous/${appointment.manageToken}?fait=annule`, RedirectType.replace);
 }
