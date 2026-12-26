@@ -201,8 +201,10 @@ export function Agenda({
     ? data.stylists.map((stylist) => {
         const column = { key: stylist.id, date: data.from, stylistId: stylist.id };
         const { count, rate } = loadOf(shown, column);
+        const isOwnColumn = !user.isOwner && stylist.id === user.stylistId;
         return {
           ...column,
+          isOwn: isOwnColumn,
           name: `${stylist.firstName}, ${plural(count, "rendez-vous", "rendez-vous")}`,
           header: (
             <span className="flex min-w-0 items-center gap-2.5">
@@ -213,7 +215,10 @@ export function Agenda({
                 className="w-9 shrink-0 rounded-sm"
               />
               <span className="min-w-0 leading-tight">
-                <span className="block truncate font-semibold">{stylist.firstName}</span>
+                <span className="block truncate font-semibold">
+                  {stylist.firstName}
+                  {isOwnColumn && <span className="font-normal text-muted"> (vous)</span>}
+                </span>
                 <span className="block truncate text-xs text-muted tabular-nums">
                   {count} rdv{rate !== null && `, ${Math.round(rate * 100)}\u00a0%`}
                 </span>

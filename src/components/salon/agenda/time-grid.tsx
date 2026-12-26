@@ -30,9 +30,13 @@ import {
 import { useDrag, type DragTarget } from "./use-drag";
 
 const HEADER_HEIGHT = 64;
+/** Colonne des heures, qui recouvre la gauche de la grille. */
+const GUTTER_WIDTH = 52;
 
 export interface GridColumn extends AgendaColumn {
   header: ReactNode;
+  /** Colonne de la personne connectée : la grille s'ouvre dessus. */
+  isOwn?: boolean;
   /** Nom accessible : « Nina, 7 rendez-vous ». */
   name: string;
 }
@@ -130,7 +134,9 @@ export function TimeGrid({
     focusTop.current = instant === null ? 0 : Math.max(0, topOf(instant, hours) - 2 * 60 * PIXELS_PER_MINUTE);
   });
   useEffect(() => {
-    scroller.current?.scrollTo({ top: focusTop.current, behavior: "instant" });
+    const own = scroller.current?.querySelector<HTMLElement>("[data-own]");
+    const left = own ? own.offsetLeft - GUTTER_WIDTH : 0;
+    scroller.current?.scrollTo({ top: focusTop.current, left, behavior: "instant" });
   }, [view]);
 
   return (
@@ -143,7 +149,7 @@ export function TimeGrid({
     >
       <div
         className="grid min-w-max"
-        style={{ gridTemplateColumns: `3.25rem repeat(${columns.length}, minmax(9rem, 1fr))` }}
+        style={{ gridTemplateColumns: `${GUTTER_WIDTH}px repeat(${columns.length}, minmax(9rem, 1fr))` }}
       >
         <div
           className="sticky top-0 left-0 z-30 border-b border-line-strong bg-paper"
@@ -152,7 +158,10 @@ export function TimeGrid({
         {columns.map((column) => (
           <div
             key={column.key}
-            className="sticky top-0 z-20 flex min-w-0 items-center border-b border-l border-b-line-strong border-l-line bg-paper px-3"
+            className={cn(
+              "sticky top-0 z-20 flex min-w-0 items-center border-b border-l border-b-line-strong border-l-line bg-paper px-3",
+              column.isOwn && "shadow-[inset_0_-3px_0_var(--color-vermilion)]",
+            )}
             style={{ height: HEADER_HEIGHT }}
           >
             {column.header}
@@ -257,6 +266,7 @@ function Lane({
       role="group"
       aria-label={column.name}
       data-column={column.key}
+      data-own={column.isOwn || undefined}
       className="relative border-l border-line"
       style={{ height }}
     >
