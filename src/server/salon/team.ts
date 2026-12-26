@@ -25,7 +25,6 @@ export function getStaff(database: Executor, now = new Date()) {
       workingHours: { orderBy: [asc(workingHours.weekday), asc(workingHours.startMinute)] },
       services: true,
       timeOff: { where: gt(timeOff.endsAt, now), orderBy: asc(timeOff.startsAt) },
-      user: { columns: { email: true, role: true } },
     },
   });
 }
