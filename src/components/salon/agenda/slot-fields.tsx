@@ -33,6 +33,7 @@ export function SlotFields({
   now,
   today,
   allowAny = false,
+  current,
 }: {
   team: AgendaStylist[];
   demand: SlotDemand;
@@ -46,16 +47,28 @@ export function SlotFields({
   today: LocalDate;
   /** Propose « Premier disponible ». */
   allowAny?: boolean;
+  /** Place actuelle d'un rendez-vous que l'on déplace : elle n'est pas à proposer. */
+  current?: SlotChoice;
 }) {
   const { planning } = day;
   const hasDemand = demand.blockedMinutes > 0;
   const clock = toLocal(now, SALON_TIME_ZONE);
   const quarters = quartersOf(planning, choice.date);
+  const isCurrent = (minutes: number | null) =>
+    current !== undefined &&
+    choice.date === current.date &&
+    choice.stylistId === current.stylistId &&
+    minutes === current.minutes;
   const isFree = (minutes: number) =>
+    !isCurrent(minutes) &&
     planning !== null &&
     judgeSlot(planning, demand, { ...choice, minutes }, new Date(now)).kind === "free";
   const free = hasDemand ? quarters.filter(isFree) : [];
   const ahead = free.filter((minutes) => choice.date > clock.date || minutes >= clock.minutes - 15);
+  const hintOf = (minutes: number) => {
+    if (isCurrent(minutes)) return " · actuelle";
+    return hasDemand && planning && !free.includes(minutes) ? " · indisponible" : "";
+  };
   const options =
     choice.minutes === null || quarters.includes(choice.minutes)
       ? quarters
@@ -112,14 +125,17 @@ export function SlotFields({
           {options.map((minutes) => (
             <option key={minutes} value={minutes}>
               {formatClock(minutes)}
-              {hasDemand && planning && !free.includes(minutes) ? " · pris" : ""}
+              {hintOf(minutes)}
             </option>
           ))}
         </SelectField>
       </div>
 
       <div role="status" className="grid gap-2">
-        <SlotNote {...{ day, verdict, hasDemand, choice, durationMinutes, team }} />
+        <SlotNote
+          {...{ day, verdict, hasDemand, choice, durationMinutes, team }}
+          isCurrent={isCurrent(choice.minutes)}
+        />
         {day.status === "error" && (
           <Button size="sm" variant="outline" className="justify-self-start" onClick={onRetry}>
             Réessayer
@@ -127,10 +143,12 @@ export function SlotFields({
         )}
       </div>
 
-      {planning && hasDemand && verdict?.kind !== "free" && (
+      {planning && hasDemand && (verdict?.kind !== "free" || isCurrent(choice.minutes)) && (
         <div>
           <p className="text-sm font-semibold">
-            {ahead.length > 0 ? "Heures libres ce jour-là" : "Aucune heure libre ce jour-là"}
+            {ahead.length > 0
+              ? "Heures libres ce jour-là"
+              : `Aucune ${isCurrent(choice.minutes) ? "autre " : ""}heure libre ce jour-là`}
           </p>
           {ahead.length > 0 && (
             <div className="mt-2 grid grid-cols-4 gap-2">
@@ -159,6 +177,7 @@ function SlotNote({
   choice,
   durationMinutes,
   team,
+  isCurrent,
 }: {
   day: DayPlanning;
   verdict: SlotVerdict | null;
@@ -166,6 +185,7 @@ function SlotNote({
   choice: SlotChoice;
   durationMinutes: number;
   team: AgendaStylist[];
+  isCurrent: boolean;
 }) {
   const style = "flex min-h-11 items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium [&_svg]:size-4.5 [&_svg]:shrink-0";
   if (day.status === "error") {
@@ -193,6 +213,13 @@ function SlotNote({
   }
   if (!verdict || choice.minutes === null) {
     return <p className={cn(style, "bg-canvas text-muted")}>Choisissez une heure.</p>;
+  }
+  if (isCurrent) {
+    return (
+      <p className={cn(style, "bg-canvas text-muted")}>
+        C’est la place actuelle. Changez de jour, d’heure ou de coiffeur.
+      </p>
+    );
   }
   if (verdict.kind === "refused") {
     return (

@@ -30,10 +30,14 @@ export function MovePanel({
   onClose: () => void;
 }) {
   const local = toLocal(appointment.start);
-  const [choice, setChoice] = useState<SlotChoice>({
-    date: local.date < today ? today : local.date,
+  const current: SlotChoice = {
+    date: local.date,
     stylistId: appointment.stylistId,
     minutes: local.minutes,
+  };
+  const [choice, setChoice] = useState<SlotChoice>({
+    ...current,
+    date: local.date < today ? today : local.date,
   });
   const day = useDayPlanning(choice.date, appointment.id);
   const demand: SlotDemand = {
@@ -87,6 +91,7 @@ export function MovePanel({
           verdict={verdict}
           now={now}
           today={today}
+          current={current}
         />
         {appointment.customer.email && (
           <p className="mt-5 text-sm text-muted">
