@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import type { TimeOff } from "@/db/schema";
 import { formatPhone } from "@/lib/format";
@@ -74,9 +74,27 @@ function Section({
   );
 }
 
-function SaveButton({ isPending }: { isPending: boolean }) {
+/** Suit la saisie d'un formulaire : y a-t-il quelque chose à enregistrer ? */
+function useChanges(initial: Record<string, string>) {
+  const [isChanged, setIsChanged] = useState(false);
+  return {
+    isChanged,
+    onChange: (event: FormEvent<HTMLFormElement>) => {
+      const data = new FormData(event.currentTarget);
+      setIsChanged(Object.entries(initial).some(([name, value]) => data.get(name) !== value));
+    },
+    onSaved: () => setIsChanged(false),
+  };
+}
+
+function SaveButton({ isPending, isChanged }: { isPending: boolean; isChanged: boolean }) {
   return (
-    <Button type="submit" variant="solid" disabled={isPending} className="justify-self-start">
+    <Button
+      type="submit"
+      variant="solid"
+      disabled={isPending || !isChanged}
+      className="justify-self-start"
+    >
       {isPending && <LoaderCircle aria-hidden className="animate-spin" />}
       Enregistrer
     </Button>
@@ -86,10 +104,15 @@ function SaveButton({ isPending }: { isPending: boolean }) {
 function IdentityForm({ identity }: { identity: SalonIdentity }) {
   const { run, isPending, errors, failure } = useSalonAction();
   const form = useFocusFirstError(failure?.errors);
+  const { isChanged, onChange, onSaved } = useChanges({
+    ...identity,
+    phone: formatPhone(identity.phone),
+  });
   return (
     <form
       ref={form}
       noValidate
+      onChange={onChange}
       className="grid gap-4 sm:grid-cols-2"
       onSubmit={(event) => {
         event.preventDefault();
@@ -103,7 +126,11 @@ function IdentityForm({ identity }: { identity: SalonIdentity }) {
               email: read("email"),
               address: read("address"),
             }),
-          { success: "Informations enregistrées", description: "Le site public est à jour." },
+          {
+            success: "Informations enregistrées",
+            description: "Le site public est à jour.",
+            onSuccess: onSaved,
+          },
         );
       }}
     >
@@ -130,7 +157,7 @@ function IdentityForm({ identity }: { identity: SalonIdentity }) {
         defaultValue={identity.address}
         error={errors.address}
       />
-      <SaveButton isPending={isPending} />
+      <SaveButton isPending={isPending} isChanged={isChanged} />
     </form>
   );
 }
@@ -155,24 +182,35 @@ const withCurrent = (options: number[], current: number) =>
 function RulesForm({ rules }: { rules: BookingRulesInput }) {
   const { run, isPending, errors, failure } = useSalonAction();
   const form = useFocusFirstError(failure?.errors);
-  const [horizon, setHorizon] = useState(String(rules.horizonDays));
+  const { isChanged, onChange, onSaved } = useChanges({
+    slotStepMinutes: String(rules.slotStepMinutes),
+    minNoticeMinutes: String(rules.minNoticeMinutes),
+    horizonDays: String(rules.horizonDays),
+    cancellationLimitMinutes: String(rules.cancellationLimitMinutes),
+  });
   return (
     <form
       ref={form}
       noValidate
+      onChange={onChange}
       className="grid gap-4 sm:grid-cols-2"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
+        const horizon = String(data.get("horizonDays")).trim();
         run(
           () =>
             submitRules({
               slotStepMinutes: Number(data.get("slotStepMinutes")) as (typeof STEPS)[number],
               minNoticeMinutes: Number(data.get("minNoticeMinutes")),
-              horizonDays: horizon.trim() === "" ? Number.NaN : Number(horizon),
+              horizonDays: horizon === "" ? Number.NaN : Number(horizon),
               cancellationLimitMinutes: Number(data.get("cancellationLimitMinutes")),
             }),
-          { success: "Règles enregistrées", description: "Elles valent dès maintenant sur le site." },
+          {
+            success: "Règles enregistrées",
+            description: "Elles valent dès maintenant sur le site.",
+            onSuccess: onSaved,
+          },
         );
       }}
     >
@@ -190,12 +228,12 @@ function RulesForm({ rules }: { rules: BookingRulesInput }) {
       </SelectField>
       <TextField
         label="Agenda ouvert sur (jours)"
+        name="horizonDays"
         type="number"
         min={1}
         max={365}
-        value={horizon}
+        defaultValue={rules.horizonDays}
         error={errors.horizonDays}
-        onChange={(event) => setHorizon(event.currentTarget.value)}
       />
       <SelectField
         label="Délai minimal avant un rendez-vous"
@@ -221,7 +259,7 @@ function RulesForm({ rules }: { rules: BookingRulesInput }) {
           </option>
         ))}
       </SelectField>
-      <SaveButton isPending={isPending} />
+      <SaveButton isPending={isPending} isChanged={isChanged} />
     </form>
   );
 }
