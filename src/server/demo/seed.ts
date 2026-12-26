@@ -71,7 +71,7 @@ function stableId(name: string): string {
 
 /** Jours fériés à date fixe où le salon ferme. */
 const HOLIDAYS: Record<string, string> = {
-  "01-01": "Jour de l'an",
+  "01-01": "Jour de l’an",
   "05-01": "Fête du Travail",
   "05-08": "Victoire 1945",
   "07-14": "Fête nationale",
@@ -224,7 +224,7 @@ async function insertTimeOff(
     }));
 
   await transaction.insert(schema.timeOff).values([
-    { stylistId: idOf("ines"), kind: "vacation", ...days(-38, -32), reason: "Congés" },
+    { stylistId: idOf("nina"), kind: "vacation", ...days(-38, -32), reason: "Congés" },
     { stylistId: idOf("lila"), kind: "vacation", ...days(11, 17), reason: "Congés" },
     { stylistId: idOf("severin"), kind: "absence", ...days(-20, -20), reason: "Salon professionnel" },
     {

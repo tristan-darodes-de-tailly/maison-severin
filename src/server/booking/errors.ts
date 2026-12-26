@@ -15,18 +15,18 @@ const MESSAGES: Record<BookingErrorCode, string> = {
   not_qualified: "Ce coiffeur ne réalise pas toutes les prestations choisies.",
   too_soon: "Cet horaire est trop proche. Choisissez un créneau plus tard.",
   too_far: "Les réservations ne sont pas encore ouvertes pour cette date.",
-  off_grid: "Cet horaire n'est pas proposé.",
+  off_grid: "Cet horaire n’est pas proposé.",
   salon_closed: "Le salon est fermé à cette date.",
   outside_hours: "Le rendez-vous ne tient pas dans les horaires de travail.",
   stylist_absent: "Le coiffeur est absent à cet horaire.",
-  slot_taken: "Ce créneau vient d'être pris. Choisissez un autre horaire.",
-  service_unavailable: "Une des prestations choisies n'est plus proposée.",
+  slot_taken: "Ce créneau vient d’être pris. Choisissez un autre horaire.",
+  service_unavailable: "Une des prestations choisies n’est plus proposée.",
   not_found: "Ce rendez-vous est introuvable.",
   not_modifiable: "Ce rendez-vous ne peut plus être modifié.",
   too_late_to_change:
     "Le délai pour modifier ce rendez-vous en ligne est dépassé. Appelez le salon.",
-  not_started: "Ce rendez-vous n'a pas encore commencé.",
-  invalid_transition: "Ce changement de statut n'est pas possible.",
+  not_started: "Ce rendez-vous n’a pas encore commencé.",
+  invalid_transition: "Ce changement de statut n’est pas possible.",
   busy: "Le salon reçoit beaucoup de demandes. Réessayez dans un instant.",
 };
 

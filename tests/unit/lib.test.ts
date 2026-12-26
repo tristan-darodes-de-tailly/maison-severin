@@ -14,10 +14,10 @@ describe("formats", () => {
     expect(plain(formatPrice(3200))).toBe("32 €");
     expect(plain(formatPrice(3250))).toBe("32,50 €");
     expect(plain(formatPrice(123456))).toBe("1 234,56 €");
-    expect(formatDuration(45)).toBe("45 min");
-    expect(formatDuration(60)).toBe("1 h");
-    expect(formatDuration(125)).toBe("2 h 05");
-    expect(formatMinuteOfDay(570)).toBe("9 h 30");
+    expect(plain(formatDuration(45))).toBe("45 min");
+    expect(plain(formatDuration(60))).toBe("1 h");
+    expect(plain(formatDuration(125))).toBe("2 h 05");
+    expect(plain(formatMinuteOfDay(570))).toBe("9 h 30");
     expect(formatPhone("0465710017")).toBe("04 65 71 00 17");
     expect(formatPhone("+41791234567")).toBe("+41791234567");
   });

@@ -31,7 +31,7 @@ export const CATEGORIES = [
     name: "Coupes",
     description: "Diagnostic, shampoing et coiffage compris.",
     services: [
-      { slug: "coupe-courte", name: "Coupe cheveux courts ou mi-longs", description: "Jusqu'aux épaules.", duration: 45, buffer: 5, price: 4800 },
+      { slug: "coupe-courte", name: "Coupe cheveux courts ou mi-longs", description: "Jusqu’aux épaules.", duration: 45, buffer: 5, price: 4800 },
       { slug: "coupe-longue", name: "Coupe cheveux longs", description: "Sous les épaules, séchage compris.", duration: 60, buffer: 5, price: 5800 },
       { slug: "coupe-homme", name: "Coupe homme", description: "Ciseaux ou tondeuse, contours au rasoir.", duration: 30, buffer: 5, price: 2900 },
       { slug: "coupe-enfant", name: "Coupe enfant", description: "Moins de 12 ans.", duration: 30, buffer: 0, price: 2000 },
@@ -44,8 +44,8 @@ export const CATEGORIES = [
     description: "Serviette chaude à chaque passage.",
     services: [
       { slug: "barbe", name: "Taille de barbe", description: "Forme, contours et huile de soin.", duration: 20, buffer: 5, price: 1800 },
-      { slug: "rasage", name: "Rasage à l'ancienne", description: "Coupe-chou, mousse montée au blaireau.", duration: 35, buffer: 10, price: 3000 },
-      { slug: "coupe-barbe", name: "Coupe et barbe", description: "Les deux, d'un seul geste.", duration: 50, buffer: 5, price: 4400 },
+      { slug: "rasage", name: "Rasage à l’ancienne", description: "Coupe-chou, mousse montée au blaireau.", duration: 35, buffer: 10, price: 3000 },
+      { slug: "coupe-barbe", name: "Coupe et barbe", description: "Les deux, d’un seul geste.", duration: 50, buffer: 5, price: 4400 },
     ],
   },
   {
@@ -53,7 +53,7 @@ export const CATEGORIES = [
     name: "Couleur",
     description: "Coloration sans ammoniaque, coiffage en supplément.",
     services: [
-      { slug: "racines", name: "Racines", description: "Jusqu'à trois centimètres de repousse.", duration: 75, buffer: 10, price: 5200 },
+      { slug: "racines", name: "Racines", description: "Jusqu’à trois centimètres de repousse.", duration: 75, buffer: 10, price: 5200 },
       { slug: "couleur", name: "Couleur complète", description: "Des racines aux pointes.", duration: 105, buffer: 10, price: 7800 },
       { slug: "balayage", name: "Balayage", description: "Éclaircissement à main levée et patine.", duration: 150, buffer: 15, price: 12500 },
       { slug: "patine", name: "Patine", description: "Ravive un reflet entre deux couleurs.", duration: 30, buffer: 5, price: 2800 },
@@ -62,7 +62,7 @@ export const CATEGORIES = [
   {
     slug: "soins",
     name: "Soins et coiffage",
-    description: "Seuls, ou en complément d'une coupe.",
+    description: "Seuls, ou en complément d’une coupe.",
     services: [
       { slug: "soin", name: "Soin profond", description: "Hydratation ou réparation, massage au bac.", duration: 30, buffer: 5, price: 2600 },
       { slug: "boucles", name: "Rituel boucles", description: "Lavage doux, définition et séchage au diffuseur.", duration: 50, buffer: 5, price: 4200 },
@@ -118,9 +118,9 @@ export const TEAM: TeamMember[] = [
     ],
   },
   {
-    slug: "ines",
-    email: "ines@maison-severin.example",
-    firstName: "Inès",
+    slug: "nina",
+    email: "nina@maison-severin.example",
+    firstName: "Nina",
     lastName: "Morvan",
     title: "Coloriste",
     bio: "Elle regarde la lumière avant les cheveux. Balayages et blonds discrets.",
@@ -199,7 +199,7 @@ export const CUSTOMER_NOTES = [
   "Préfère le silence pendant la coupe.",
   "Cuir chevelu sensible : eau tiède.",
   "Allergie au parfum. Produits neutres uniquement.",
-  "Épi marqué à l'arrière gauche.",
+  "Épi marqué à l’arrière gauche.",
   "Toujours en avance de dix minutes.",
   "Café allongé, sans sucre.",
   "Couleur : base 6, reflet doré. Voir fiche technique.",
@@ -211,10 +211,10 @@ export const CUSTOMER_NOTES = [
 ];
 
 export const BOOKING_NOTES = [
-  "Je risque d'avoir cinq minutes de retard.",
-  "J'aimerais raccourcir de cinq centimètres environ.",
-  "Première visite, sur les conseils d'une amie.",
-  "Est-il possible d'avoir le fauteuil près de la fenêtre ?",
-  "C'est pour un mariage le lendemain.",
+  "Je risque d’avoir cinq minutes de retard.",
+  "J’aimerais raccourcir de cinq centimètres environ.",
+  "Première visite, sur les conseils d’une amie.",
+  "Est-il possible d’avoir le fauteuil près de la fenêtre ?",
+  "C’est pour un mariage le lendemain.",
   "Je viens avec une photo pour vous montrer.",
 ];

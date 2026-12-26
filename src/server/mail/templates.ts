@@ -36,14 +36,14 @@ interface Wording {
 
 function wording(kind: EmailKind, context: EmailContext): Wording {
   const { startsAt, stylistName, salon, cancellationLimitMinutes, previousStartsAt } = context;
-  const limit = `Vous pouvez le déplacer ou l'annuler en ligne jusqu'à ${formatDuration(cancellationLimitMinutes)} avant.`;
+  const limit = `Vous pouvez le déplacer ou l’annuler en ligne jusqu’à ${formatDuration(cancellationLimitMinutes)} avant.`;
   const phone = formatPhone(salon.phone);
 
   switch (kind) {
     case "confirmation":
       return {
         subject: `Rendez-vous confirmé, ${when(startsAt)}`,
-        title: "C'est noté.",
+        title: "C’est noté.",
         intro: `${stylistName} vous attend ${when(startsAt)}.`,
         action: "Gérer mon rendez-vous",
         outro: limit,
@@ -54,7 +54,7 @@ function wording(kind: EmailKind, context: EmailContext): Wording {
         title: "À très vite.",
         intro: `Petit rappel : ${stylistName} vous attend ${when(startsAt)}.`,
         action: "Voir mon rendez-vous",
-        outro: `Un empêchement ? Prévenez-nous au ${phone}, quelqu'un d'autre profitera du créneau.`,
+        outro: `Un empêchement ? Prévenez-nous au ${phone}, quelqu’un d’autre profitera du créneau.`,
       };
     case "reschedule":
       return {
@@ -70,7 +70,7 @@ function wording(kind: EmailKind, context: EmailContext): Wording {
       return {
         subject: `Rendez-vous annulé, ${when(startsAt)}`,
         title: "Rendez-vous annulé.",
-        intro: `Votre rendez-vous prévu ${when(startsAt)} avec ${stylistName} est annulé. Vous n'avez rien à régler.`,
+        intro: `Votre rendez-vous prévu ${when(startsAt)} avec ${stylistName} est annulé. Vous n’avez rien à régler.`,
         action: null,
         outro: `Pour en reprendre un, réservez en ligne ou appelez-nous au ${phone}.`,
       };
