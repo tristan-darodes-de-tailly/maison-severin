@@ -4,6 +4,8 @@ test.use({ serviceWorkers: "allow" });
 
 test("application installable, avec une page hors ligne", async ({ page, context }) => {
   await page.goto("/");
+  // Sans « cover », les barres du bas ignorent la zone de sécurité de l'iPhone.
+  await expect(page.locator("meta[name=viewport]")).toHaveAttribute("content", /viewport-fit=cover/);
   const manifest = await (await page.request.get("/manifest.webmanifest")).json();
   expect(manifest).toMatchObject({ name: "Maison Séverin", display: "standalone" });
   for (const { src } of manifest.icons) {

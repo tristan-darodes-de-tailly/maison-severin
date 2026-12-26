@@ -24,7 +24,7 @@ interface DialogContentProps {
 const PLACEMENT = {
   center:
     "sm:inset-0 sm:m-auto sm:h-fit sm:w-[min(32rem,calc(100vw-3rem))] sm:animate-dialog-in sm:rounded-xl",
-  side: "sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[27rem] sm:animate-panel-in sm:rounded-none sm:rounded-l-xl",
+  side: "sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[calc(27rem+env(safe-area-inset-right))] sm:pr-[env(safe-area-inset-right)] sm:animate-panel-in sm:rounded-none sm:rounded-l-xl",
 };
 
 /** Boîte de dialogue : feuille qui monte du bas sur téléphone, centrée ou latérale ailleurs. */
@@ -89,7 +89,16 @@ export function DialogContent({
             </Button>
           </Primitive.Close>
         </header>
-        {children && <div className="flex-1 overflow-y-auto px-6 pt-1 pb-6">{children}</div>}
+        {children && (
+          <div
+            className={cn(
+              "flex-1 overflow-y-auto px-6 pt-1",
+              footer ? "pb-6" : "pb-[max(1.5rem,calc(0.5rem+env(safe-area-inset-bottom)))]",
+            )}
+          >
+            {children}
+          </div>
+        )}
         {footer && (
           <footer className="flex flex-col-reverse gap-2 border-t border-line px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end">
             {footer}

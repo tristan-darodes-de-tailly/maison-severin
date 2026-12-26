@@ -7,9 +7,9 @@ import { CombMark, Logo } from "../brand/logo";
 import { Skeleton } from "../ui/skeleton";
 import { BottomNav, SideNav } from "./salon-nav";
 
-const FRAME = "min-h-dvh bg-canvas md:grid md:grid-cols-[6rem_minmax(0,1fr)] xl:grid-cols-[15.5rem_minmax(0,1fr)]";
+const FRAME = "min-h-dvh bg-canvas md:grid md:grid-cols-[calc(6rem+env(safe-area-inset-left))_minmax(0,1fr)] xl:grid-cols-[15.5rem_minmax(0,1fr)]";
 const SIDEBAR =
-  "sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-line bg-paper px-2.5 py-5 md:flex xl:px-4";
+  "sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-line bg-paper py-5 pr-2.5 pl-[calc(0.625rem+env(safe-area-inset-left))] md:flex xl:px-4";
 
 /** Cadre de l'espace salon : menu latéral, ou barre basse sur téléphone. */
 export function SalonShell({ user, children }: { user: CurrentUser; children: ReactNode }) {
@@ -36,16 +36,16 @@ export function SalonShell({ user, children }: { user: CurrentUser; children: Re
           </SignOutButton>
         </div>
       </aside>
-      <div className="flex min-w-0 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <div className="flex min-w-0 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-[env(safe-area-inset-bottom)]">
         {env().DEMO_MODE && (
           <aside
             aria-label="Démonstration"
-            className="bg-ink px-5 py-1.5 text-center text-sm text-paper md:px-8 md:text-left"
+            className="bg-ink px-5 py-1.5 text-center text-sm text-paper md:pl-8 md:pr-[max(2rem,env(safe-area-inset-right))] md:text-left"
           >
             Démonstration, données fictives.
           </aside>
         )}
-        <main id="contenu" className="w-full max-w-[100rem] flex-1 px-5 py-6 md:px-8 md:py-8">
+        <main id="contenu" className="w-full max-w-[100rem] flex-1 px-5 py-6 md:py-8 md:pl-8 md:pr-[max(2rem,env(safe-area-inset-right))]">
           {children}
         </main>
       </div>

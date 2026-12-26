@@ -82,7 +82,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           className={cn(
             // En haut sur téléphone, où le bas porte la navigation et les dialogues.
             "fixed inset-x-4 top-[calc(1rem+env(safe-area-inset-top))] z-60 grid gap-2 outline-none",
-            "md:inset-x-auto md:top-auto md:right-6 md:bottom-6 md:w-96",
+            "md:inset-x-auto md:top-auto md:right-[max(1.5rem,env(safe-area-inset-right))] md:bottom-[max(1.5rem,env(safe-area-inset-bottom))] md:w-96",
             // À côté d'un panneau latéral ouvert, dont le pied porte les boutons.
             "[body:has([data-placement=side])_&]:lg:right-[calc(27rem+1.5rem)]",
           )}

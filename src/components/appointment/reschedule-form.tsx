@@ -99,7 +99,7 @@ export function RescheduleForm({ token, salon, current, stylist, anyStylist }: R
 
       <form
         action={action}
-        className="z-30 flex items-center gap-4 border-t border-line bg-paper py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:px-5 lg:sticky lg:bottom-0"
+        className="z-30 flex items-center gap-4 border-t border-line bg-paper py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:pr-[max(1.25rem,env(safe-area-inset-right))] max-lg:pl-[max(1.25rem,env(safe-area-inset-left))] lg:sticky lg:bottom-0"
       >
         <input type="hidden" name="jeton" value={token} />
         <input type="hidden" name="coiffeur" value={who} />
