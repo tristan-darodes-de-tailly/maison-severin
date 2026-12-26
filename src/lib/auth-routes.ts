@@ -7,7 +7,8 @@ export const FORBIDDEN_PATH = "/acces-reserve";
 
 /** Accueil de chaque rôle après connexion. */
 export function homePathFor(role: UserRole): string {
-  return role === "client" ? "/compte" : "/salon";
+  if (role === "client") return "/compte";
+  return role === "owner" ? "/salon" : "/salon/agenda";
 }
 
 /**

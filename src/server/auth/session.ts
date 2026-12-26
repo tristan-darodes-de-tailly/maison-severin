@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { db } from "@/db";
 import type { UserRole } from "@/db/schema";
 import { FORBIDDEN_PATH, LOGIN_PATH, SESSION_COOKIE } from "@/lib/auth-routes";
@@ -11,7 +12,10 @@ import { createSession, deleteSession, findSessionUser, type CurrentUser } from 
 /** Utilisateur connecté, ou `null`. Lu une seule fois par requête. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  return token ? findSessionUser(db(), token) : null;
+  if (!token) return null;
+  // L'expiration se compare à l'heure courante : jamais pendant un prérendu.
+  await connection();
+  return findSessionUser(db(), token);
 });
 
 /**
