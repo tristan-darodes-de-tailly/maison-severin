@@ -24,7 +24,7 @@ export interface Selection {
 
 function stylistLabel(draft: BookingDraft, { stylist }: Selection): string | null {
   if (draft.stylist === ANY_STYLIST) return "Sans préférence";
-  return draft.stylist && stylist ? stylist.firstName : null;
+  return stylist?.firstName ?? null;
 }
 
 /** Contenu du récapitulatif : prestations, coiffeur, horaire et total. */

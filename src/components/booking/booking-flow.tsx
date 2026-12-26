@@ -71,7 +71,6 @@ export function BookingFlow({ catalogue, team, salon, account }: BookingFlowProp
   );
   const { durationMinutes, priceCents } = sumServices(services);
   const stylist = team.find((member) => member.slug === draft.stylist) ?? null;
-  const selection: Selection = { services, stylist, durationMinutes, priceCents };
 
   const { state: calendar, reload } = useCalendar(
     draft.step === "prestations" ? null : `/api/disponibilites?prestation=${draft.services.join(",")}`,
@@ -90,6 +89,17 @@ export function BookingFlow({ catalogue, team, salon, account }: BookingFlowProp
   const step = draft.step === "coordonnees" && isSlotGone ? "horaire" : draft.step;
   const minutes = isSlotGone ? null : draft.minutes;
   const shown: BookingDraft = { ...draft, step, minutes };
+
+  const qualified = team.filter((member) => canPerform(member, draft.services));
+  const suggestedStylist = qualified.length === 1 ? qualified[0].slug : ANY_STYLIST;
+  // Déjà coché à l'écran, mais écrit dans l'adresse seulement en continuant.
+  const recap = { ...shown, stylist: shown.stylist ?? (step === "coiffeur" ? suggestedStylist : null) };
+  const selection: Selection = {
+    services,
+    stylist: team.find((member) => member.slug === recap.stylist) ?? null,
+    durationMinutes,
+    priceCents,
+  };
 
   /** Un choix remplace l'adresse ; un changement d'étape s'ajoute à l'historique. */
   const navigate = (method: "pushState" | "replaceState", changes: Partial<BookingDraft>) =>
@@ -134,12 +144,6 @@ export function BookingFlow({ catalogue, team, salon, account }: BookingFlowProp
         return goTo("coordonnees");
     }
   };
-
-  const qualified = team.filter((member) => canPerform(member, draft.services));
-  const suggestedStylist = qualified.length === 1 ? qualified[0].slug : ANY_STYLIST;
-
-  // Déjà coché à l'écran, mais écrit dans l'adresse seulement en continuant.
-  const preselected = step === "coiffeur" ? suggestedStylist : null;
 
   const isLast = step === "coordonnees";
   const canContinue =
@@ -255,8 +259,8 @@ export function BookingFlow({ catalogue, team, salon, account }: BookingFlowProp
           )}
         </div>
       </div>
-      <SummaryPanel draft={{ ...shown, stylist: shown.stylist ?? preselected }} selection={selection} action={action} />
-      <SummaryBar draft={{ ...shown, stylist: shown.stylist ?? preselected }} selection={selection} action={action} />
+      <SummaryPanel draft={recap} selection={selection} action={action} />
+      <SummaryBar draft={recap} selection={selection} action={action} />
     </div>
   );
 }
