@@ -161,9 +161,11 @@ function DayStrip({
   const months = Map.groupBy(days, (day) => formatMonth(day.date));
 
   return (
-    <fieldset className="min-w-0">
+    <div role="group" aria-labelledby={`${group}-titre`} className="min-w-0">
       <div className="flex h-11 items-center justify-between gap-3">
-        <legend className="float-left text-lg font-semibold tracking-tight">Quel jour ?</legend>
+        <p id={`${group}-titre`} className="text-lg font-semibold tracking-tight">
+          Quel jour&nbsp;?
+        </p>
         <div className="flex items-center gap-1">
           {selected !== earliest && (
             <Button variant="ghost" className="px-3 max-md:-mr-3" onClick={() => onSelect(earliest)}>
@@ -214,7 +216,7 @@ function DayStrip({
           </div>
         ))}
       </div>
-    </fieldset>
+    </div>
   );
 }
 
