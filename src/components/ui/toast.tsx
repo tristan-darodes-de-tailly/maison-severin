@@ -28,8 +28,8 @@ export function useToast(): Notify {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<ToastMessage[]>([]);
   const notify = useCallback<Notify>((message) => {
+    // Une seule à la fois : la précédente parle d'un état déjà dépassé.
     setMessages((current) => [
-      ...current.slice(-2),
       { tone: "success", ...message, id: (current.at(-1)?.id ?? 0) + 1 },
     ]);
   }, []);
@@ -83,6 +83,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             // En haut sur téléphone, où le bas porte la navigation et les dialogues.
             "fixed inset-x-4 top-[calc(1rem+env(safe-area-inset-top))] z-60 grid gap-2 outline-none",
             "md:inset-x-auto md:top-auto md:right-6 md:bottom-6 md:w-96",
+            // À côté d'un panneau latéral ouvert, dont le pied porte les boutons.
+            "[body:has([data-placement=side])_&]:lg:right-[calc(27rem+1.5rem)]",
           )}
         />
       </Primitive.Provider>

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Dialog as Primitive } from "radix-ui";
 import { cn } from "@/lib/cn";
@@ -36,6 +36,9 @@ export function DialogContent({
   placement = "center",
   className,
 }: DialogContentProps) {
+  /** Élément à retrouver en fermant : beaucoup de boîtes s'ouvrent sans déclencheur déclaré. */
+  const origin = useRef<HTMLElement | null>(null);
+
   return (
     <Primitive.Portal>
       <Primitive.Overlay
@@ -47,6 +50,17 @@ export function DialogContent({
       />
       <Primitive.Content
         {...(description ? {} : { "aria-describedby": undefined })}
+        data-placement={placement}
+        onOpenAutoFocus={() => {
+          const { activeElement } = document;
+          origin.current = activeElement instanceof HTMLElement ? activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          const element = origin.current;
+          if (!element?.isConnected || element === document.body) return;
+          event.preventDefault();
+          element.focus({ preventScroll: true });
+        }}
         onEscapeKeyDown={(event) => {
           // Échap ferme d'abord la liste ouverte dans un champ de recherche.
           const { target } = event;
