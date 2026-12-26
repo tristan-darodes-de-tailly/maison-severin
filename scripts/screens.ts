@@ -5,7 +5,7 @@
  */
 import { mkdir, rm } from "node:fs/promises";
 import { and, asc, desc, eq, gt, lt, sql, type SQL } from "drizzle-orm";
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { db } from "@/db";
 import { appointments, customers } from "@/db/schema";
 import { getLandingDay } from "@/server/salon/agenda";

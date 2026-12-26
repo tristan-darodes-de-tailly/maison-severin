@@ -1,6 +1,6 @@
 /** Icônes PNG de l'application installée, tirées de `src/app/icon.svg` : `npm run icons`. */
 import { mkdir, readFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 const emblem = await readFile("src/app/icon.svg", "utf8");
 /** Fond jusqu'aux bords : le système découpe lui-même la forme. */
