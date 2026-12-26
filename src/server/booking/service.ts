@@ -2,14 +2,17 @@
  * Écriture des rendez-vous : seule porte d'entrée pour créer, déplacer, annuler
  * ou changer le statut.
  *
- * Chaque opération revérifie la disponibilité dans sa transaction. Entre cette
- * lecture et l'écriture, une autre requête peut passer : la contrainte
- * d'exclusion `appointments_no_overlap` a donc le dernier mot, et son refus fait
- * rejouer la transaction, qui voit alors l'état à jour.
+ * Chaque opération revérifie la disponibilité dans sa transaction. Deux niveaux
+ * protègent contre les validations simultanées :
+ * - un verrou par jour fait passer les réservations l'une après l'autre, si bien
+ *   que la seconde lit l'état laissé par la première ;
+ * - la contrainte d'exclusion `appointments_no_overlap` a le dernier mot, quel
+ *   que soit le chemin d'écriture. Son refus fait rejouer la transaction, qui
+ *   voit alors l'état à jour.
  *
  * Les fonctions ne vérifient pas les droits : c'est le rôle des actions serveur.
  */
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import type { Database, Transaction } from "@/db";
 import { PG, postgresError } from "@/db/errors";
 import {
@@ -31,7 +34,7 @@ import {
   type SlotRefusal,
   type SlotRequest,
 } from "@/domain/booking";
-import { addMinutes, localDateOf, MINUTE } from "@/lib/time";
+import { addMinutes, localDateOf, MINUTE, type LocalDate } from "@/lib/time";
 import { queueEmails } from "../mail/outbox";
 import { loadActiveServices } from "./availability";
 import { resolveCustomer, type BookingCustomer } from "./customers";
@@ -39,7 +42,7 @@ import { BookingError } from "./errors";
 import { createManageToken, createReference } from "./identifiers";
 import { loadPlanning, loadSettings } from "./planning";
 
-const MAX_ATTEMPTS = 6;
+const MAX_ATTEMPTS = 3;
 const RETRYABLE: string[] = [PG.exclusionViolation, PG.uniqueViolation, PG.deadlockDetected];
 
 /** Rejoue la transaction quand une écriture concurrente l'a fait échouer. */
@@ -61,9 +64,20 @@ async function withRetries<Result>(
 }
 
 /**
- * Verrou partagé sur l'équipe : plusieurs réservations avancent en parallèle,
- * mais attendent une modification d'horaires ou de congés en cours (qui, elle,
- * prend `lockTeam(transaction, "update")`).
+ * Une réservation à la fois pour un jour donné. Sans ce verrou, plusieurs
+ * insertions concurrentes s'attendent mutuellement sur la contrainte
+ * d'exclusion, et PostgreSQL met une seconde à dénouer chaque interblocage.
+ */
+async function lockDay(transaction: Transaction, date: LocalDate): Promise<void> {
+  await transaction.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${`rendez-vous:${date}`}, 0))`,
+  );
+}
+
+/**
+ * Verrou sur l'équipe. Les réservations le prennent en partage (`share`) et
+ * attendent ainsi la fin d'une modification d'horaires ou de congés, qui doit
+ * elle-même le prendre en exclusivité (`update`) avant d'écrire.
  */
 export async function lockTeam(
   transaction: Transaction,
@@ -173,12 +187,13 @@ export async function createAppointment(
   const channel: BookingChannel = input.origin === "online" ? "client" : "salon";
 
   return withRetries(database, async (transaction) => {
-    await lockTeam(transaction, "share");
     const settings = await loadSettings(transaction);
+    const date = localDateOf(input.startsAt, settings.timeZone);
+    await lockDay(transaction, date);
+    await lockTeam(transaction, "share");
     const selected = await loadActiveServices(transaction, input.serviceIds);
     const totals = sumServices(selected);
 
-    const date = localDateOf(input.startsAt, settings.timeZone);
     const planning = await loadPlanning(transaction, settings, { from: date, to: date });
     const stylistId = chooseStylist(
       planning,
@@ -244,8 +259,10 @@ export async function rescheduleAppointment(
   { now = new Date() }: Options = {},
 ): Promise<Appointment> {
   return withRetries(database, async (transaction) => {
-    await lockTeam(transaction, "share");
     const settings = await loadSettings(transaction);
+    const date = localDateOf(input.startsAt, settings.timeZone);
+    await lockDay(transaction, date);
+    await lockTeam(transaction, "share");
     const appointment = await lockAppointment(transaction, input.appointmentId);
     assertChangeable(appointment, settings, input.channel, now);
 
@@ -256,7 +273,6 @@ export async function rescheduleAppointment(
     const totals = sumServices(lines);
     const serviceIds = lines.map((line) => line.serviceId ?? `retired:${line.id}`);
 
-    const date = localDateOf(input.startsAt, settings.timeZone);
     const planning = await loadPlanning(transaction, settings, {
       from: date,
       to: date,

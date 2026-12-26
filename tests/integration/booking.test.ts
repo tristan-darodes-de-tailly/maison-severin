@@ -230,7 +230,7 @@ describe("validations simultanées", () => {
   };
 
   it("n'accepte qu'une des deux demandes sur le même créneau", async () => {
-    // Répété : une course ne se reproduit pas à coup sûr.
+    // Répété : l'ordre d'arrivée varie d'une fois à l'autre.
     for (let round = 0; round < 10; round++) {
       const startsAt = at(round < 5 ? TUESDAY : WEDNESDAY, `${[9, 10, 13, 14, 15][round % 5]}`);
       const { booked, errors } = await settle([
@@ -271,6 +271,33 @@ describe("validations simultanées", () => {
     expect(booked).toHaveLength(2);
     expect(errors).toHaveLength(8);
     for (const error of errors) expect(error).toMatchObject({ name: "BookingError" });
+  });
+
+  it("traite proprement le refus de la contrainte d'exclusion", async () => {
+    // Un rendez-vous est écrit sans passer par le service ni par ses verrous. Il
+    // reste invisible pendant la vérification, puis validé avant l'insertion.
+    const [customer] = await database
+      .insert(schema.customers)
+      .values({ firstName: "Paul", lastName: "Roux" })
+      .returning();
+    let pending: Promise<unknown> | undefined;
+    await database.transaction(async (transaction) => {
+      await transaction.insert(schema.appointments).values({
+        reference: "MS-DIRECT",
+        manageToken: "direct",
+        customerId: customer.id,
+        stylistId: salon.ines.id,
+        startsAt: at(TUESDAY, "10:30"),
+        endsAt: at(TUESDAY, "11"),
+        blockedUntil: at(TUESDAY, "11"),
+        origin: "phone",
+        totalPriceCents: 0,
+      });
+      pending = book().catch((error: unknown) => error);
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    });
+    expect(await pending).toMatchObject(refusedWith("slot_taken"));
+    expect(await allAppointments()).toHaveLength(1);
   });
 
   it("interdit le chevauchement dans la base elle-même", async () => {
