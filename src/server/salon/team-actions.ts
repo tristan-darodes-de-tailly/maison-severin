@@ -3,11 +3,28 @@
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
-import { acceptedIds, longText, period, weeklyRanges } from "@/lib/validation";
+import {
+  acceptedIds,
+  emailAddress,
+  label,
+  longText,
+  period,
+  personName,
+  weeklyRanges,
+} from "@/lib/validation";
 import { requireOwner } from "../auth/session";
 import { attempt, invalid, type ActionResult } from "./action-result";
 import { CACHE_TAGS } from "./public-data";
-import { addTimeOff, removeTimeOff, saveSkills, saveWorkingHours, setStylistActive } from "./team";
+import {
+  addStylist,
+  addTimeOff,
+  removeTimeOff,
+  renewStaffPassword,
+  saveSkills,
+  saveWorkingHours,
+  setStylistActive,
+  type StaffCredentials,
+} from "./team";
 
 const hoursInput = z.object({ stylistId: z.uuid(), ranges: weeklyRanges, acceptedIds });
 
@@ -95,4 +112,36 @@ export async function toggleStylist(input: z.input<typeof activeInput>): Promise
     refresh();
   }
   return result;
+}
+
+const stylistInput = z.object({
+  firstName: personName,
+  lastName: personName,
+  title: label(60),
+  email: emailAddress,
+});
+
+/** Ajoute un coiffeur. Son mot de passe n'est rendu qu'ici, une seule fois. */
+export async function submitStylist(
+  input: z.input<typeof stylistInput>,
+): Promise<ActionResult<{ stylistId: string; credentials: StaffCredentials }>> {
+  await requireOwner();
+  const parsed = stylistInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const result = await attempt(() => addStylist(db(), parsed.data));
+  if (result.ok) {
+    updateTag(CACHE_TAGS.team);
+    refresh();
+  }
+  return result;
+}
+
+/** Donne un nouveau mot de passe à un coiffeur qui a perdu le sien. */
+export async function renewPassword(
+  stylistId: string,
+): Promise<ActionResult<{ credentials: StaffCredentials }>> {
+  await requireOwner();
+  const parsed = z.uuid().safeParse(stylistId);
+  if (!parsed.success) return invalid(parsed.error);
+  return attempt(async () => ({ credentials: await renewStaffPassword(db(), parsed.data) }));
 }

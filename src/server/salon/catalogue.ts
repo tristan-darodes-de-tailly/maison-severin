@@ -9,7 +9,7 @@ import {
   stylistServices,
   type Service,
 } from "@/db/schema";
-import { slugify } from "@/lib/format";
+import { freeSlug } from "@/lib/format";
 import { SalonError } from "./errors";
 import { changeStaffing, type ChangeOptions } from "./impact";
 
@@ -41,22 +41,6 @@ export async function getFullCatalogue(database: Executor) {
 }
 export type ManagedCategory = Awaited<ReturnType<typeof getFullCatalogue>>[number];
 export type ManagedService = ManagedCategory["services"][number];
-
-/** Identifiant d'adresse libre : « coupe », puis « coupe-2 »… */
-async function freeSlug(
-  transaction: Transaction,
-  table: typeof services | typeof serviceCategories,
-  name: string,
-): Promise<string> {
-  const base = slugify(name) || "prestation";
-  const taken = new Set(
-    (await transaction.select({ slug: table.slug }).from(table)).map(({ slug }) => slug),
-  );
-  if (!taken.has(base)) return base;
-  let suffix = 2;
-  while (taken.has(`${base}-${suffix}`)) suffix++;
-  return `${base}-${suffix}`;
-}
 
 /**
  * Les écritures qui numérotent passent l'une après l'autre : deux ajouts
@@ -120,7 +104,8 @@ export function saveService(
         .returning();
       if (!saved) throw unknownService();
     } else {
-      const slug = await freeSlug(transaction, services, values.name);
+      const existing = await transaction.select({ slug: services.slug }).from(services);
+      const slug = freeSlug(values.name, existing, "prestation");
       [saved] = await transaction
         .insert(services)
         .values({ ...values, slug, position: last })
@@ -217,7 +202,8 @@ export function saveCategory(
       if (updated.length === 0) throw unknownCategory();
       return;
     }
-    const slug = await freeSlug(transaction, serviceCategories, values.name);
+    const existing = await transaction.select({ slug: serviceCategories.slug }).from(serviceCategories);
+    const slug = freeSlug(values.name, existing, "categorie");
     await transaction
       .insert(serviceCategories)
       .values({ ...values, slug, position: categories.length });

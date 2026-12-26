@@ -3,6 +3,8 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
 import type { WeeklyRange } from "@/domain/booking";
 import { DAY } from "@/lib/time";
+import { authenticate } from "@/server/auth/accounts";
+import { createSession, findSessionUser } from "@/server/auth/sessions";
 import { createAppointment, lockTeam } from "@/server/booking/service";
 import {
   deleteCategory,
@@ -18,8 +20,10 @@ import { ImpactError } from "@/server/salon/errors";
 import { findDisplaced } from "@/server/salon/impact";
 import { saveOpeningHours } from "@/server/salon/settings";
 import {
+  addStylist,
   addTimeOff,
   removeTimeOff,
+  renewStaffPassword,
   saveSkills,
   saveWorkingHours,
   setStylistActive,
@@ -167,6 +171,68 @@ describe("équipe", () => {
     await expect(
       saveWorkingHours(database, { stylistId: unknown, ranges: [] }, options),
     ).rejects.toMatchObject({ name: "SalonError" });
+  });
+});
+
+describe("accès des coiffeurs", () => {
+  const newcomer = { firstName: "Inès", lastName: "Royer", title: "Barbière", email: "ines.royer@courriel.example" };
+  const login = (credentials: { email: string; password: string }) =>
+    authenticate(database, { ...credentials, address: "203.0.113.7" }, NOW);
+
+  it("ajoute un coiffeur qui se connecte, sans être encore réservable", async () => {
+    const { stylistId, credentials } = await addStylist(database, newcomer);
+    expect(credentials.password).toMatch(/^[2-9a-hjkmnp-z]{4}(-[2-9a-hjkmnp-z]{4}){2}$/);
+    expect(await login(credentials)).toMatchObject({ ok: true, role: "staff" });
+    const created = (await database.select().from(schema.stylists)).find(({ id }) => id === stylistId);
+    expect(created).toMatchObject({ slug: "ines-2", position: 3, active: true });
+    await expect(book("10", created)).rejects.toMatchObject({ code: "not_qualified" });
+  });
+
+  it("refuse une adresse déjà utilisée sans laisser de coiffeur sans compte", async () => {
+    await addStylist(database, newcomer);
+    await expect(addStylist(database, newcomer)).rejects.toMatchObject({ name: "SalonError", field: "email" });
+    expect(await database.select().from(schema.stylists)).toHaveLength(3);
+  });
+
+  it("coupe l'accès d'un coiffeur désactivé : session ouverte et connexion", async () => {
+    const { stylistId, credentials } = await addStylist(database, newcomer);
+    const account = await login(credentials);
+    if (!account.ok) throw new Error("connexion refusée");
+    const { token } = await createSession(database, account.userId, NOW);
+
+    await setStylistActive(database, { stylistId, active: false }, options);
+    expect(await findSessionUser(database, token, NOW)).toBeNull();
+    expect(await database.select().from(schema.sessions)).toEqual([]);
+    expect(await login(credentials)).toEqual({ ok: false, reason: "access_cut" });
+    expect(await login({ ...credentials, password: "au hasard" })).toEqual({ ok: false, reason: "invalid_credentials" });
+
+    await setStylistActive(database, { stylistId, active: true }, options);
+    expect(await login(credentials)).toMatchObject({ ok: true });
+    // La session d'avant ne revient pas avec l'accès.
+    expect(await findSessionUser(database, token, NOW)).toBeNull();
+  });
+
+  it("n'enferme jamais le gérant dehors", async () => {
+    const [owner] = await database
+      .insert(schema.users)
+      .values({ email: "gerant@courriel.example", passwordHash: "x", role: "owner" })
+      .returning();
+    await database.update(schema.stylists).set({ userId: owner.id }).where(eq(schema.stylists.id, salon.ines.id));
+    const { token } = await createSession(database, owner.id, NOW);
+    await setStylistActive(database, { stylistId: salon.ines.id, active: false }, options);
+    expect(await findSessionUser(database, token, NOW)).toMatchObject({ role: "owner" });
+    await expect(renewStaffPassword(database, salon.ines.id)).rejects.toMatchObject({ name: "SalonError" });
+  });
+
+  it("remplace un mot de passe perdu et ferme les sessions", async () => {
+    const { stylistId, credentials } = await addStylist(database, newcomer);
+    const account = await login(credentials);
+    if (!account.ok) throw new Error("connexion refusée");
+    const { token } = await createSession(database, account.userId, NOW);
+    const renewed = await renewStaffPassword(database, stylistId);
+    expect(await login(credentials)).toMatchObject({ ok: false });
+    expect(await login(renewed)).toMatchObject({ ok: true });
+    expect(await findSessionUser(database, token, NOW)).toBeNull();
   });
 });
 

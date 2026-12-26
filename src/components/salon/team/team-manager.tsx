@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatDuration, weekdayName } from "@/lib/format";
 import type { LocalDate } from "@/lib/time";
@@ -8,13 +9,17 @@ import type { ManagedCategory } from "@/server/salon/catalogue";
 import type { StaffMember } from "@/server/salon/team";
 import { submitWorkingHours, toggleStylist } from "@/server/salon/team-actions";
 import { StylistPortrait } from "../../brand/stylist-portrait";
+import { Button } from "../../ui/button";
 import { Card, CardTitle } from "../../ui/card";
 import { Switch } from "../../ui/switch";
 import { HoursForm } from "../hours-form";
 import { ImpactDialog } from "../impact-dialog";
+import { PageHeader } from "../page-header";
 import { TimeOffPanel } from "../time-off-panel";
 import { useSalonAction } from "../use-salon-action";
 import { SkillsForm } from "./skills-form";
+import { CredentialsDialog, StaffAccess } from "./staff-access";
+import { StylistEditor, type CreatedStylist } from "./stylist-editor";
 
 /** « mar., mer., ven., sam. » et la durée de la semaine. */
 function weekOf(member: Pick<StaffMember, "workingHours">): string {
@@ -27,6 +32,17 @@ function weekOf(member: Pick<StaffMember, "workingHours">): string {
   return `${days.map((day) => weekdayName(day).slice(0, 3)).join(", ")}, ${formatDuration(minutes)}`;
 }
 
+function statusOf(member: StaffMember): string {
+  if (!member.active) {
+    const access = member.user?.role === "owner" ? "" : " Son accès au logiciel est coupé.";
+    return `Retiré de la réservation et de l’agenda. L’historique reste.${access}`;
+  }
+  const isBookable = member.workingHours.length > 0 && member.services.length > 0;
+  return isBookable
+    ? `${member.title}. Proposé à la réservation.`
+    : `${member.title}. Pas encore réservable : réglez ses horaires et ses prestations.`;
+}
+
 export function TeamManager({
   staff,
   catalogue,
@@ -37,10 +53,22 @@ export function TeamManager({
   today: LocalDate;
 }) {
   const [selectedId, setSelectedId] = useState(staff[0]?.id);
+  const [isAdding, setIsAdding] = useState(false);
+  const [created, setCreated] = useState<CreatedStylist | null>(null);
   const member = staff.find(({ id }) => id === selectedId) ?? staff[0];
   if (!member) return null;
   return (
     <>
+      <PageHeader
+        title="Équipe"
+        description="Horaires, congés, prestations et accès de chacun."
+        actions={
+          <Button onClick={() => setIsAdding(true)}>
+            <Plus aria-hidden />
+            Coiffeur
+          </Button>
+        }
+      />
       <div role="group" aria-label="Coiffeur" className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {staff.map((one) => (
           <button
@@ -69,6 +97,23 @@ export function TeamManager({
         ))}
       </div>
       <MemberDetail key={member.id} member={member} catalogue={catalogue} today={today} />
+      {isAdding && (
+        <StylistEditor
+          onClose={() => setIsAdding(false)}
+          onCreated={(stylist) => {
+            setIsAdding(false);
+            setSelectedId(stylist.stylistId);
+            setCreated(stylist);
+          }}
+        />
+      )}
+      {created && (
+        <CredentialsDialog
+          title={`${created.firstName} rejoint l’équipe`}
+          credentials={created.credentials}
+          onClose={() => setCreated(null)}
+        />
+      )}
     </>
   );
 }
@@ -91,9 +136,7 @@ function MemberDetail({
             {member.firstName} {member.lastName}
           </h2>
           <p className="text-sm text-muted">
-            {member.active
-              ? `${member.title}. Proposé à la réservation.`
-              : "Retiré de la réservation et de l’agenda. L’historique et l’accès au logiciel restent."}
+            {statusOf(member)}
           </p>
         </div>
         <span className="text-sm font-medium max-sm:hidden">{member.active ? "Actif" : "Inactif"}</span>
@@ -142,6 +185,10 @@ function MemberDetail({
               serviceIds={member.services.map(({ serviceId }) => serviceId)}
               catalogue={catalogue}
             />
+          </Card>
+          <Card>
+            <CardTitle className="mb-3">Accès au logiciel</CardTitle>
+            <StaffAccess member={member} />
           </Card>
         </div>
       </div>

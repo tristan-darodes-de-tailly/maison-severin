@@ -90,6 +90,7 @@ const snapshot = async () => ({
   skills: await database.select().from(schema.stylistServices),
   customers: await database.select().from(schema.customers),
   appointments: await database.select().from(schema.appointments),
+  passwords: await database.select({ hash: schema.users.passwordHash }).from(schema.users).where(sql`role = 'owner'`),
 });
 
 type Actions = Record<string, (input: never) => Promise<unknown>>;
@@ -113,6 +114,8 @@ const validInputs = (): Record<string, unknown> => {
     deleteTimeOff: malo.id,
     submitSkills: { stylistId: malo.id, serviceIds: [] },
     toggleStylist: { stylistId: malo.id, active: false },
+    submitStylist: { firstName: "Pirate", lastName: "Fabre", title: "Barbier", email: "pirate@courriel.example" },
+    renewPassword: malo.id,
     submitIdentity: { name: "Pirate", phone: "0612345678", email: "p@courriel.example", address: "Ici" },
     submitRules: { slotStepMinutes: 5, minNoticeMinutes: 0, horizonDays: 1, cancellationLimitMinutes: 0 },
     submitOpeningHours: { ranges: [range] },

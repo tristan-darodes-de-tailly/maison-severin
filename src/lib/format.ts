@@ -95,3 +95,17 @@ export function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
+
+/** Identifiant d'adresse libre : « coupe », puis « coupe-2 »… */
+export function freeSlug(
+  name: string,
+  existing: readonly { slug: string }[],
+  fallback: string,
+): string {
+  const base = slugify(name) || fallback;
+  const taken = new Set(existing.map(({ slug }) => slug));
+  if (!taken.has(base)) return base;
+  let suffix = 2;
+  while (taken.has(`${base}-${suffix}`)) suffix++;
+  return `${base}-${suffix}`;
+}
