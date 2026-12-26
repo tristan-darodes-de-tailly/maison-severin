@@ -72,7 +72,6 @@ export function ServiceStep({
               key={category.slug}
               id={sectionId(category.slug)}
               aria-labelledby={`${sectionId(category.slug)}-titre`}
-              className="scroll-mt-20"
             >
               <h2 id={`${sectionId(category.slug)}-titre`} className="font-brand text-xl">
                 {category.name}

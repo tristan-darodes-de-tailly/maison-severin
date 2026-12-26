@@ -148,6 +148,14 @@ test("tout le parcours se fait au clavier", async ({ page }) => {
   await page.waitForURL(/\/confirmation$/);
 });
 
+test("un raccourci de catégorie amène au titre et devient actif", async ({ page }) => {
+  await page.goto("/reserver");
+  const shortcut = page.getByRole("button", { name: "Couleur", exact: true });
+  await shortcut.click();
+  await expect(shortcut).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("heading", { name: "Couleur", exact: true })).toBeInViewport();
+});
+
 test("une page ouverte depuis le bas d'une autre s'affiche par le haut", async ({ page }) => {
   await enterAs(page, "client");
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
