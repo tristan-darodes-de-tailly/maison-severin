@@ -93,11 +93,12 @@ export function AgendaHeader({
         {canBlock && (
           <Button
             variant="outline"
-            className="max-xl:size-11 max-xl:px-0 max-md:ml-auto"
+            title="Bloquer une plage"
+            className="max-[1400px]:size-11 max-[1400px]:px-0 max-md:ml-auto"
             onClick={onBlock}
           >
             <Ban aria-hidden />
-            <span className="max-xl:sr-only">Bloquer</span>
+            <span className="max-[1400px]:sr-only">Bloquer</span>
           </Button>
         )}
         <Button className="max-md:hidden" onClick={onCreate}>
@@ -140,7 +141,7 @@ function DateTitle({
         value={date}
         onChange={(event) => event.currentTarget.value && onPick(event.currentTarget.value)}
         onClick={() => input.current?.showPicker?.()}
-        className="absolute inset-0 w-full cursor-pointer rounded-sm opacity-0 focus-visible:opacity-100"
+        className="absolute inset-0 w-full cursor-pointer rounded-sm bg-canvas px-1 opacity-0 focus-visible:opacity-100"
       />
     </div>
   );
