@@ -15,6 +15,13 @@
       "when": 1798257773497,
       "tag": "0001_contraintes_exclusion",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798261996126,
+      "tag": "0002_recherche_sans_accents",
+      "breakpoints": true
     }
   ]
 }
