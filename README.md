@@ -10,6 +10,14 @@ Application de prise de rendez-vous pour un salon de coiffure et barbier. Les cl
 - Courriels de confirmation, rappel, déplacement et annulation, rédigés et consultables, jamais envoyés.
 - Application installable sur téléphone, avec une page hors ligne.
 
+## Ce que fait l'espace salon
+
+- Agenda par jour ou par semaine : glisser-déposer, prise de rendez-vous au téléphone, pointage, blocage d'une plage. Une liste prend le relais sur téléphone.
+- Tableau de bord du gérant : chiffre d'affaires, remplissage, nouveaux clients, rendez-vous non honorés.
+- Fichier client avec recherche, historique et notes.
+- Prestations, horaires, congés et réglages modifiables. Avant de toucher à des rendez-vous déjà pris, l'application les liste et demande confirmation.
+- Deux rôles : le coiffeur travaille dans l'agenda, seul le gérant voit les chiffres et modifie les réglages.
+
 ## Pile technique
 
 Next.js 16 (App Router, composants et actions serveur), TypeScript strict, Tailwind CSS v4, PostgreSQL 17, Drizzle ORM, zod, Radix pour l'accessibilité des dialogues, onglets et notifications, Vitest, Playwright.

@@ -13,6 +13,7 @@ src/
     (parcours)/             réserver et déplacer : en-tête réduit, sans pied de page
     salon/                  espace salon, protégé par rôle
     api/disponibilites      créneaux d'une sélection de prestations
+    api/salon/              agenda, planning et recherche de clients, réservés à l'équipe
     api/demo/reinitialiser  remise à zéro nocturne
     manifest.ts             application installable
   components/
@@ -20,13 +21,14 @@ src/
     brand/                  emblème et portraits
     booking/                parcours de réservation et sélecteur d'horaire
     appointment/            billet, déplacement, annulation, aperçu de courriel
-    public/ salon/ account/ composants propres à une face
+    salon/                  agenda/, dashboard/, clients/, catalogue/, team/, settings/
+    public/ account/        composants propres à une face
   db/                       schéma Drizzle, connexion, migrations
   domain/booking/           moteur de créneaux, fonctions pures
   lib/                      dates, formats, validation zod, environnement
   server/
     booking/                service de réservation et disponibilités
-    salon/public-data.ts    lectures publiques mises en cache
+    salon/                  lectures et écritures de l'espace salon ; public-data.ts est en cache
     account/                rendez-vous et réglages du client connecté
     auth/                   comptes, sessions, rôles, actions de connexion
     mail/                   rédaction et boîte d'envoi
@@ -109,10 +111,37 @@ Lectures, dans `availability.ts` : `getDaySlots`, `getAvailableDays` (62 jours a
 
 `public/sw.js` ne sert qu'une page hors ligne et ne garde aucune page ni aucun créneau. Il n'est enregistré qu'en production ; en développement, celui d'un build précédent est retiré. Après une modification de `hors-ligne.html`, changer le nom `CACHE`. Les icônes se régénèrent avec `npm run icons`.
 
+## Espace salon
+
+### Agenda (`components/salon/agenda`)
+
+- L'adresse porte le jour, la vue et le coiffeur (`lib/agenda-link.ts`). `use-agenda.ts` lit `/api/salon/agenda`, garde les jours voisins et relit régulièrement, sauf pendant un glissement.
+- `geometry.ts` contient les calculs de la grille, sans React : position, aimantation, zones hachurées, taux, signalements (`markOf`). `slot-check.ts` juge une heure saisie dans un formulaire. Les deux appellent `findRefusal`, le moteur du serveur : l'écran et le service donnent le même motif.
+- Un déplacement passe par `move()`, qu'il vienne de la souris ou du panneau « Déplacer… ». `useOptimistic` change l'écran tout de suite ; si le serveur refuse, le bloc revient à sa place et une notification dit pourquoi.
+- Le glissement (`use-drag.ts`) part aussitôt à la souris, et après un appui long au doigt pour laisser défiler la grille. Au clavier, on ouvre le rendez-vous puis « Déplacer… ».
+- Sous 768 px, `DayList` et `WeekList` remplacent la grille.
+
+### Modifier la présence de l'équipe
+
+Horaires, congés, ouverture, fermetures, prestations réalisées et activation passent par `changeStaffing` (`server/salon/impact.ts`), qui prend le verrou d'équipe, écrit, puis cherche les rendez-vous à venir qui ne tiennent plus. S'il y en a, la transaction est annulée et l'action rend leur liste. L'écran la montre (`ImpactDialog`) et renvoie la demande avec leurs identifiants dans `acceptedIds`. Un rendez-vous apparu entre-temps n'est pas dans la liste acceptée : la confirmation est redemandée. Un rendez-vous accepté reste à l'agenda, signalé « À replacer ».
+
+### Catalogue
+
+Une prestation déjà réservée ne se supprime pas, elle se désactive. Les lignes d'un rendez-vous gardent le nom, la durée et le prix du jour de la réservation.
+
+### Chiffres (`server/salon/stats.ts`)
+
+Les définitions sont en tête du fichier. Le mois en cours se compare aux mêmes jours du mois précédent. Il n'y a pas de comparaison si l'historique ne couvre pas la période. Limite connue : le remplissage d'une période passée se calcule avec les horaires d'aujourd'hui, car les anciens ne sont pas conservés.
+
+Graphiques : une teinte par série, valeurs écrites, et un tableau équivalent (`ChartTable`).
+
 ## Droits
 
 - `requireStaff()`, `requireOwner()` et `requireRole("client")` (dans `server/auth/session.ts`) s'appellent au début de **chaque page protégée et de chaque action serveur**. La mise en page n'est pas réévaluée à chaque navigation et `proxy.ts` ne regarde que la présence du cookie : ni l'un ni l'autre ne protège une donnée.
 - Côté client, un rendez-vous s'atteint par son jeton (`findByManageToken`) ou par `user.customerId`, jamais par un identifiant reçu du navigateur.
+- Les routes `api/salon/*` commencent par `refuseUnlessStaff()`, qui répond 401 ou 403.
+- Un coiffeur voit tout l'agenda et peut y prendre, déplacer, annuler et pointer. Il ne bloque que sa colonne, et ne voit ni les chiffres ni le total dépensé d'un client.
+- `tests/integration/salon-access.test.ts` appelle chaque action exportée comme inconnu, client et coiffeur. Une action ajoutée sans entrée dans `validInputs` fait échouer le test.
 - Avant une réservation en ligne, appeler `consumeRateLimit(db(), RATE_LIMITS.booking, await clientAddress())`.
 - Une inscription ne reprend pas les rendez-vous pris auparavant sans compte avec la même adresse, puisque celle-ci n'est pas vérifiée.
 
@@ -131,9 +160,10 @@ Le projet utilise les *Cache Components* de Next.js 16 : une page est prérendue
 1. Créer `src/app/salon/<nom>/page.tsx` sur le modèle des pages existantes : un composant de page synchrone, un `<Suspense>`, puis un composant asynchrone qui commence par `await requireStaff()` ou `await requireOwner()`.
 2. Déclarer le lien dans `components/salon/navigation.ts`, avec `ownerOnly`.
 3. Placer les lectures dans `server/`, et les actions dans un fichier `"use server"` : droits, validation zod (`lib/validation.ts`), appel du service, puis `refresh()` ou `updateTag`.
-4. Afficher les erreurs avec `Alert` ou l'attribut `error` des champs, les réussites avec `useToast()`.
+4. Appeler l'action avec `useSalonAction()`, qui gère l'attente, la notification, les erreurs de champ et la confirmation d'impact.
+5. Afficher les erreurs avec `Alert` ou l'attribut `error` des champs, les réussites avec `useToast()`.
 
-Composants disponibles dans `components/ui` : `Button`, `SubmitButton`, `TextField`, `TextAreaField`, `SelectField`, `Checkbox`, `Dialog`, `useToast`, `Tabs`, `Card`, `StatusBadge`, `Alert`, `EmptyState`, `Skeleton`, `useFocusFirstError`.
+Composants disponibles dans `components/ui` : `Button`, `SubmitButton`, `TextField`, `TextAreaField`, `SelectField`, `Checkbox`, `Switch`, `SegmentedButtons`, `Pagination`, `Dialog`, `useToast`, `Tabs`, `Card`, `StatusBadge`, `Alert`, `EmptyState`, `Skeleton`, `useFocusFirstError`.
 
 ## Modifier le schéma
 
@@ -149,4 +179,4 @@ Les contraintes d'exclusion ne sont pas décrites dans le schéma Drizzle : elle
 - `npm run test:integration` : service, comptes, peuplement, sur la base `TEST_DATABASE_URL`, créée au besoin et **vidée** à chaque lancement. Son nom doit finir par `_test`.
 - Toutes les fonctions de service acceptent `now` : les tests fixent l'heure au lieu de la simuler.
 - `npm run test:e2e` : parcours complets en gabarit téléphone, avec le Chrome de la machine. `tests/e2e/server.ts` repeuple la base de test, construit dans `.next/e2e` et sert sur le port 3201. Ne pas lancer en même temps que les tests d'intégration, qui vident la même base. Chaque test a sa propre adresse IP fictive, pour la limitation de débit. Rapport dans `.playwright/`.
-- `npm run screens` : captures dans `.screens/`, l'application étant lancée. Ajouter les nouveaux écrans à `SCENES`.
+- `npm run screens` : captures dans `.screens/`, l'application étant lancée. Ajouter les nouveaux écrans à `SCENES`, ou à `SALON_SCENES` pour l'espace salon, capturé aussi en 1024 px.
