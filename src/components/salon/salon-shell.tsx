@@ -38,9 +38,12 @@ export function SalonShell({ user, children }: { user: CurrentUser; children: Re
       </aside>
       <div className="flex min-w-0 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
         {env().DEMO_MODE && (
-          <p className="bg-ink px-5 py-1.5 text-center text-sm text-paper md:px-8 md:text-left">
+          <aside
+            aria-label="Démonstration"
+            className="bg-ink px-5 py-1.5 text-center text-sm text-paper md:px-8 md:text-left"
+          >
             Démonstration, données fictives.
-          </p>
+          </aside>
         )}
         <main id="contenu" className="w-full max-w-[100rem] flex-1 px-5 py-6 md:px-8 md:py-8">
           {children}

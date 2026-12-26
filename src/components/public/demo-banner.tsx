@@ -5,7 +5,7 @@ import { env } from "@/lib/env";
 export function DemoBanner() {
   if (!env().DEMO_MODE) return null;
   return (
-    <div className="bg-ink text-sm text-paper">
+    <aside aria-label="Démonstration" className="bg-ink text-sm text-paper">
       <p className="container-page flex items-center justify-between gap-x-6 py-2">
         <span>
           <span className="sm:hidden">Démonstration, salon fictif.</span>
@@ -20,6 +20,6 @@ export function DemoBanner() {
           Voir l’espace salon
         </Link>
       </p>
-    </div>
+    </aside>
   );
 }
