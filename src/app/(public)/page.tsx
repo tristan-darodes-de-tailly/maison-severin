@@ -19,8 +19,8 @@ export default async function HomePage() {
         </h1>
         <div className="mt-7 grid gap-8 md:mt-8 md:grid-cols-[minmax(0,34rem)_auto] md:items-end md:justify-between">
           <p className="text-lg text-soft md:text-xl">
-            Coiffeur et barbier à {salon.address}. Quatre fauteuils, du mardi au samedi. Choisissez
-            votre créneau, on s’occupe du reste.
+            Coiffeur et barbier à {salon.address}. Choisissez votre coiffeur et votre créneau,
+            on s’occupe du reste.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg">

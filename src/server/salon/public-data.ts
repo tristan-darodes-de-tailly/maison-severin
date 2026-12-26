@@ -56,7 +56,10 @@ export async function getCatalogue() {
 export type CatalogueCategory = Awaited<ReturnType<typeof getCatalogue>>[number];
 export type CatalogueService = CatalogueCategory["services"][number];
 
-/** Coiffeurs actifs, sans aucune donnée de compte. */
+/**
+ * Coiffeurs que l'on peut réserver, sans aucune donnée de compte. Un nouveau
+ * venu sans horaires ou sans prestations n'est pas encore montré.
+ */
 export async function getTeam() {
   "use cache";
   cacheTag(CACHE_TAGS.team);
@@ -81,11 +84,13 @@ export async function getTeam() {
       .orderBy(asc(workingHours.weekday)),
     db().select().from(stylistServices),
   ]);
-  return team.map((stylist) => ({
-    ...stylist,
-    weekdays: hours.filter((row) => row.stylistId === stylist.id).map((row) => row.weekday),
-    serviceIds: skills.filter((row) => row.stylistId === stylist.id).map((row) => row.serviceId),
-  }));
+  return team
+    .map((stylist) => ({
+      ...stylist,
+      weekdays: hours.filter((row) => row.stylistId === stylist.id).map((row) => row.weekday),
+      serviceIds: skills.filter((row) => row.stylistId === stylist.id).map((row) => row.serviceId),
+    }))
+    .filter(({ weekdays, serviceIds }) => weekdays.length > 0 && serviceIds.length > 0);
 }
 
 export type TeamMember = Awaited<ReturnType<typeof getTeam>>[number];
