@@ -92,7 +92,7 @@ async function Messages({ params, searchParams }: PageProps<"/rendez-vous/[token
               </ul>
             </nav>
           )}
-          <article className="mt-5 overflow-hidden rounded-xl ring-1 ring-line-strong">
+          <article className="mt-5 overflow-hidden border-line-strong max-sm:-mx-5 max-sm:border-y sm:rounded-xl sm:border">
             <header className="border-b border-line p-5">
               <h2 className="text-lg leading-snug font-semibold">{selected.subject}</h2>
               <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">

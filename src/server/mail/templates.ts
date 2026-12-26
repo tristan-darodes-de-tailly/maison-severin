@@ -136,7 +136,7 @@ export function renderEmail(kind: EmailKind, context: EmailContext): EmailConten
   const greeting = `Bonjour ${context.customer.firstName},`;
   const details: [label: string, value: string][] = [
     ["Avec", context.stylistName],
-    ["Prestations", context.serviceNames.join(", ")],
+    [context.serviceNames.length > 1 ? "Prestations" : "Prestation", context.serviceNames.join(", ")],
     ["Durée", formatDuration(context.durationMinutes)],
     ["Prix", formatPrice(context.totalPriceCents)],
     ["Adresse", `${salon.name}, ${salon.address}`],

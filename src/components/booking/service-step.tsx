@@ -47,7 +47,7 @@ export function ServiceStep({
     if (selected.length >= MAX_SERVICES) return `${MAX_SERVICES} prestations au maximum`;
     return stylistsFor(candidates, [...selected, slug]).length > 0
       ? null
-      : "Personne ne la réalise avec votre sélection";
+      : "Pas avec votre sélection";
   };
 
   return (
