@@ -1,0 +1,55 @@
+name: Intégration continue
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: rdv
+          POSTGRES_PASSWORD: rdv
+          POSTGRES_DB: rdv
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rdv"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://rdv:rdv@127.0.0.1:5432/rdv
+      TEST_DATABASE_URL: postgres://rdv:rdv@127.0.0.1:5432/rdv_test
+      APP_URL: http://localhost:3200
+      DEMO_MODE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Style du code
+        run: npm run lint
+      - name: Types
+        run: npm run typecheck
+      - name: Tests unitaires et d'intégration
+        run: npm test
+      # L'accueil est prérendu depuis la base : le build la veut peuplée.
+      - name: Base de démonstration
+        run: npm run db:reset
+      - name: Build
+        run: npm run build
