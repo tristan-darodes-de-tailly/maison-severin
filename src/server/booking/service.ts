@@ -395,8 +395,9 @@ export async function findByManageToken(database: Database, token: string) {
     where: eq(appointments.manageToken, token),
     with: {
       lines: { orderBy: asc(appointmentLines.position) },
-      stylist: true,
-      customer: { columns: { firstName: true, lastName: true, email: true, phone: true } },
+      stylist: { columns: { slug: true, firstName: true, active: true } },
+      // Ni téléphone ni notes : le lien se transfère, la fiche ne suit pas.
+      customer: { columns: { firstName: true, email: true } },
     },
   });
   return appointment ?? null;
