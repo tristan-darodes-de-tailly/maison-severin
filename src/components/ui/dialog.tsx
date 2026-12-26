@@ -1,0 +1,65 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { X } from "lucide-react";
+import { Dialog as Primitive } from "radix-ui";
+import { cn } from "@/lib/cn";
+import { Button } from "./button";
+
+export const Dialog = Primitive.Root;
+export const DialogTrigger = Primitive.Trigger;
+export const DialogClose = Primitive.Close;
+
+interface DialogContentProps {
+  title: string;
+  description?: ReactNode;
+  /** Boutons, alignés en bas. */
+  footer?: ReactNode;
+  children?: ReactNode;
+  className?: string;
+}
+
+/** Boîte de dialogue : feuille qui monte du bas sur téléphone, centrée ailleurs. */
+export function DialogContent({
+  title,
+  description,
+  footer,
+  children,
+  className,
+}: DialogContentProps) {
+  return (
+    <Primitive.Portal>
+      <Primitive.Overlay className="fixed inset-0 z-40 animate-overlay-in bg-ink/55" />
+      <Primitive.Content
+        {...(description ? {} : { "aria-describedby": undefined })}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] animate-sheet-in flex-col rounded-t-xl bg-paper shadow-overlay focus:outline-none",
+          "sm:inset-0 sm:m-auto sm:h-fit sm:w-[min(32rem,calc(100vw-3rem))] sm:animate-dialog-in sm:rounded-xl",
+          className,
+        )}
+      >
+        <header className="flex items-start gap-4 px-6 pt-6 pb-4">
+          <div className="grid flex-1 gap-1">
+            <Primitive.Title className="text-xl font-semibold tracking-tight">
+              {title}
+            </Primitive.Title>
+            {description && (
+              <Primitive.Description className="text-muted">{description}</Primitive.Description>
+            )}
+          </div>
+          <Primitive.Close asChild>
+            <Button variant="ghost" size="icon" aria-label="Fermer" className="-mt-2 -mr-3">
+              <X aria-hidden />
+            </Button>
+          </Primitive.Close>
+        </header>
+        {children && <div className="overflow-y-auto px-6 pt-1 pb-6">{children}</div>}
+        {footer && (
+          <footer className="flex flex-col-reverse gap-2 border-t border-line px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end">
+            {footer}
+          </footer>
+        )}
+      </Primitive.Content>
+    </Primitive.Portal>
+  );
+}

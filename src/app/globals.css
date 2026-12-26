@@ -1,26 +1,185 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Jetons de design. Les échelles par défaut de Tailwind (couleurs, polices,
+ * rayons, ombres) sont vidées : seuls les jetons ci-dessous existent.
+ */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+  --breakpoint-*: initial;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Surfaces et textes : blanc froid, gris bleutés, noir franc. */
+  --color-paper: #ffffff;
+  --color-canvas: #f3f5f8;
+  --color-sunken: #e9edf2;
+  --color-line: #dde2e9;
+  --color-line-strong: #8a94a3;
+  --color-muted: #55606e;
+  --color-soft: #333b47;
+  --color-ink: #0c0e12;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /*
+   * Vermillon de la marque. Il porte du texte noir (contraste 6,3), jamais du
+   * blanc (3,3). Pour écrire en vermillon sur fond clair, utiliser `ember`.
+   */
+  --color-vermilion: #ff4a1c;
+  --color-vermilion-bright: #ff6a42;
+  --color-vermilion-wash: #ffece6;
+  --color-ember: #b92c05;
+
+  /* Statuts, tous éloignés du vermillon et toujours doublés d'une icône. */
+  --color-confirmed: #1c47b0;
+  --color-confirmed-wash: #e8eefd;
+  --color-completed: #0a6549;
+  --color-completed-wash: #e0f4ec;
+  --color-no-show: #7c4600;
+  --color-no-show-wash: #fcf0d9;
+  --color-cancelled: #4d5663;
+  --color-cancelled-wash: #e9edf2;
+  --color-danger: #a80f3f;
+  --color-danger-wash: #fce9ef;
+
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.3rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.4375rem;
+  --text-xl--line-height: 1.85rem;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 2.15rem;
+  --text-title: clamp(2.125rem, 1.45rem + 2.7vw, 3.75rem);
+  --text-title--line-height: 1.02;
+  --text-display: clamp(3.125rem, 1.35rem + 7.4vw, 7.5rem);
+  --text-display--line-height: 0.92;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --shadow-raised: 0 1px 2px rgb(12 14 18 / 0.06), 0 6px 20px -8px rgb(12 14 18 / 0.14);
+  --shadow-overlay: 0 24px 70px -16px rgb(12 14 18 / 0.36);
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-overlay-in: overlay-in 160ms ease-out;
+  --animate-dialog-in: dialog-in 220ms var(--ease-out-quint);
+  --animate-sheet-in: sheet-in 260ms var(--ease-out-quint);
+  --animate-toast-in: toast-in 240ms var(--ease-out-quint);
+  --animate-tooth: tooth 520ms var(--ease-out-quint) backwards;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes overlay-in {
+    from { opacity: 0; }
+  }
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  }
+  @keyframes sheet-in {
+    from { transform: translateY(100%); }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  @keyframes tooth {
+    from { transform: scaleY(0.15); }
+  }
+  @keyframes shimmer {
+    50% { opacity: 0.45; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Un seul anneau de focus, visible sur blanc, sur noir et sur vermillon. */
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-paper);
+  }
+
+  ::selection {
+    background: var(--color-vermilion);
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Titres de marque : Bricolage Grotesque, serrée et légèrement étroite. */
+@utility font-brand {
+  font-family: var(--font-display);
+  font-weight: 760;
+  font-stretch: 88%;
+  letter-spacing: -0.035em;
+}
+
+/* Colonne principale des pages publiques. */
+@utility container-page {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
