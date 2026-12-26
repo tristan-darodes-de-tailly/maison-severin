@@ -18,7 +18,8 @@ export interface CurrentUser {
   customerId: string | null;
 }
 
-const fingerprint = (token: string) => createHash("sha256").update(token).digest("hex");
+/** Identifiant de la session en base, tiré du jeton du cookie. */
+export const sessionId = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export async function createSession(
   database: Executor,
@@ -28,7 +29,7 @@ export async function createSession(
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(now.getTime() + SESSION_DURATION);
   await database.delete(sessions).where(lte(sessions.expiresAt, now));
-  await database.insert(sessions).values({ id: fingerprint(token), userId, expiresAt });
+  await database.insert(sessions).values({ id: sessionId(token), userId, expiresAt });
   return { token, expiresAt };
 }
 
@@ -53,7 +54,7 @@ export async function findSessionUser(
     .innerJoin(users, eq(users.id, sessions.userId))
     .leftJoin(stylists, eq(stylists.userId, users.id))
     .leftJoin(customers, eq(customers.userId, users.id))
-    .where(and(eq(sessions.id, fingerprint(token)), gt(sessions.expiresAt, now)));
+    .where(and(eq(sessions.id, sessionId(token)), gt(sessions.expiresAt, now)));
   if (!row) return null;
   return {
     id: row.id,
@@ -67,5 +68,5 @@ export async function findSessionUser(
 }
 
 export async function deleteSession(database: Executor, token: string): Promise<void> {
-  await database.delete(sessions).where(eq(sessions.id, fingerprint(token)));
+  await database.delete(sessions).where(eq(sessions.id, sessionId(token)));
 }

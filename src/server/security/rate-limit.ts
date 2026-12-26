@@ -15,6 +15,7 @@ export interface RateLimit {
 export const RATE_LIMITS = {
   loginByAddress: { name: "connexion:adresse", limit: 30, windowMinutes: 15 },
   loginByAccount: { name: "connexion:compte", limit: 5, windowMinutes: 15 },
+  credentials: { name: "compte:identifiants", limit: 5, windowMinutes: 15 },
   signUp: { name: "inscription", limit: 10, windowMinutes: 60 },
   demoLogin: { name: "demonstration", limit: 40, windowMinutes: 15 },
   booking: { name: "reservation", limit: 10, windowMinutes: 60 },
