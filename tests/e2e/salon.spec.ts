@@ -165,6 +165,45 @@ test("un prix modifié par le gérant se lit aussitôt sur l'accueil", async ({ 
   await expect(page.getByText(/34,50\s€/).first()).toBeVisible();
 });
 
+test("un coiffeur ajouté entre avec ses identifiants, puis perd l'accès", async ({ page, browser }) => {
+  await enterAs(page, "gérant");
+  await page.goto("/salon/equipe");
+  await page.getByRole("button", { name: "Coiffeur", exact: true }).click();
+  const email = "yanis@maison-severin.example";
+  const details = { "Prénom": "Yanis", Nom: "Berthet", "Spécialité": "Barbier", Courriel: email };
+  for (const [label, value] of Object.entries(details)) {
+    await page.getByRole("textbox", { name: label, exact: true }).fill(value);
+  }
+  await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(toast(page, "Yanis rejoint l’équipe")).toBeVisible();
+  const password = await page.getByRole("dialog").locator("dd").last().innerText();
+  await page.getByRole("button", { name: "C’est noté" }).click();
+
+  const context = await browser.newContext({ extraHTTPHeaders: { "x-real-ip": "203.0.113.21" } });
+  const own = await context.newPage();
+  const signIn = async () => {
+    await own.goto("/connexion");
+    await own.getByRole("textbox", { name: "Courriel" }).fill(email);
+    await own.getByLabel("Mot de passe").fill(password);
+    await own.getByRole("button", { name: "Se connecter" }).click();
+  };
+  await signIn();
+  await own.waitForURL(/\/salon/);
+
+  // Sans horaires ni prestations, il n'est pas encore proposé aux clients.
+  await own.goto("/");
+  await expect(own.getByRole("link", { name: "Réserver avec Malo" })).toBeVisible();
+  await expect(own.getByRole("link", { name: "Réserver avec Yanis" })).toHaveCount(0);
+
+  await page.getByRole("switch", { name: "Yanis, actif" }).click();
+  await expect(toast(page, "Yanis est inactif")).toBeVisible();
+  await own.goto("/salon");
+  await expect(own).toHaveURL(/\/connexion/);
+  await signIn();
+  await expect(own.getByText("Votre accès à l’espace salon a été coupé", { exact: false })).toBeVisible();
+  await context.close();
+});
+
 test("un coiffeur n'atteint ni les chiffres ni la gestion", async ({ page }) => {
   await enterAs(page, "coiffeur");
   for (const path of ["prestations", "equipe", "reglages"]) {
