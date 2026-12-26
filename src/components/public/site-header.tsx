@@ -16,7 +16,7 @@ export function SiteHeader() {
         <Link href="/" className="mr-auto rounded-sm text-lg md:text-xl">
           <Logo />
         </Link>
-        <nav aria-label="Navigation principale" className="hidden md:block">
+        <nav aria-label="Navigation principale" className="hidden lg:block">
           <ul className="flex gap-1">
             {LINKS.map(({ href, label }) => (
               <li key={href}>

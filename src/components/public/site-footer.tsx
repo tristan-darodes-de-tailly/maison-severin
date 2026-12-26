@@ -25,7 +25,7 @@ export async function SiteFooter() {
             </a>
           </address>
         </div>
-        <ul className="grid gap-1 md:justify-items-end">
+        <ul className="grid gap-1 max-md:gap-4 md:justify-items-end">
           <li>
             <Link href="/reserver" className={linkStyle}>
               Prendre rendez-vous

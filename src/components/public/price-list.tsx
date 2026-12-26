@@ -27,7 +27,9 @@ export async function PriceList() {
                   className="group relative grid grid-cols-[1fr_auto] items-baseline gap-x-6 py-4 before:absolute before:-inset-x-4 before:inset-y-0 before:-z-10 before:rounded-md hover:before:bg-canvas sm:grid-cols-[1fr_6rem_6rem]"
                 >
                   <span>
-                    <span className="text-lg font-medium decoration-vermilion decoration-2 underline-offset-4 group-hover:underline">{service.name}</span>
+                    <span className="block text-lg font-medium text-balance decoration-vermilion decoration-2 underline-offset-4 group-hover:underline">
+                      {service.name}
+                    </span>
                     <span className="block text-muted">
                       {service.description}
                       <span className="sm:hidden"> {formatDuration(service.durationMinutes)}.</span>

@@ -57,7 +57,7 @@ async function Comb() {
       <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
         <h2 id="disponibilites" className="text-xl font-semibold tracking-tight">
           {day.isToday ? "Aujourd’hui" : capitalize(formatLocalDate(day.date))},{" "}
-          {total === 1 ? "il reste un créneau" : `${total} créneaux libres`}
+          {total === 1 ? "il reste un créneau" : `${total}\u00a0créneaux libres`}
         </h2>
         <p aria-hidden className="flex items-center gap-4 text-sm text-muted">
           <span className="flex items-center gap-1.5">

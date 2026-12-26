@@ -21,7 +21,7 @@ export async function TeamList() {
             </p>
             <Link
               href={`/reserver?coiffeur=${stylist.slug}`}
-              className="mt-1 inline-block rounded-sm font-semibold underline decoration-vermilion decoration-2 underline-offset-4 hover:decoration-ink"
+              className="inline-flex min-h-11 items-center rounded-sm font-semibold underline decoration-vermilion decoration-2 underline-offset-4 hover:decoration-ink"
             >
               Réserver avec {stylist.firstName}
             </Link>
