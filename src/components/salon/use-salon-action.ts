@@ -62,6 +62,7 @@ export function useSalonAction() {
           return;
         }
         if (result.displaced) {
+          setFailure(null);
           const { displaced } = result;
           const ids = displaced.map(({ id }) => id);
           setImpact({ displaced, confirm: () => run(work, outcome, ids) });

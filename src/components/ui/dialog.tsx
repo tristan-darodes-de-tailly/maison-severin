@@ -40,7 +40,8 @@ export function DialogContent({
     <Primitive.Portal>
       <Primitive.Overlay
         className={cn(
-          "fixed inset-0 z-40 animate-overlay-in bg-ink/55",
+          // Même rang que le contenu : une seconde boîte assombrit la première.
+          "fixed inset-0 z-50 animate-overlay-in bg-ink/55",
           placement === "side" && "sm:bg-ink/25",
         )}
       />
