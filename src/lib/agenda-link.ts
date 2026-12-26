@@ -40,12 +40,17 @@ export function agendaHref(
   return query.length > 0 ? `${AGENDA_PATH}?${query.join("&")}` : AGENDA_PATH;
 }
 
+/** Lundi de la semaine d'une date. */
+export function startOfWeek(date: LocalDate): LocalDate {
+  return addDays(date, 1 - weekdayOf(date));
+}
+
 /** Jours à lire pour une vue : le jour, ou la semaine du lundi au dimanche. */
 export function agendaRange(
   mode: AgendaView["mode"],
   date: LocalDate,
 ): { from: LocalDate; to: LocalDate } {
   if (mode === "day") return { from: date, to: date };
-  const monday = addDays(date, 1 - weekdayOf(date));
+  const monday = startOfWeek(date);
   return { from: monday, to: addDays(monday, 6) };
 }
