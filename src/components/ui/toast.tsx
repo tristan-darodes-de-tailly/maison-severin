@@ -10,6 +10,8 @@ interface ToastMessage {
   title: string;
   description?: string;
   tone: "success" | "error";
+  /** Geste proposé dans la foulée, par exemple annuler. */
+  action?: { label: string; onSelect: () => void };
 }
 
 type Notify = (message: Omit<ToastMessage, "id" | "tone"> & { tone?: ToastMessage["tone"] }) => void;
@@ -38,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={notify}>
       <Primitive.Provider label="Notification" swipeDirection="right" duration={6000}>
         {children}
-        {messages.map(({ id, title, description, tone }) => (
+        {messages.map(({ id, title, description, tone, action }) => (
           <Primitive.Root
             key={id}
             // Une erreur interrompt le lecteur d'écran, une confirmation attend.
@@ -57,6 +59,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <Primitive.Description className="text-sm text-paper/80">
                   {description}
                 </Primitive.Description>
+              )}
+              {action && (
+                <Primitive.Action
+                  altText={action.label}
+                  onClick={action.onSelect}
+                  className="mt-1 rounded-sm font-semibold underline decoration-paper/50 underline-offset-4 hover:decoration-paper focus-visible:outline-paper"
+                >
+                  {action.label}
+                </Primitive.Action>
               )}
             </div>
             <Primitive.Close

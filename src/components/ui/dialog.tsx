@@ -16,25 +16,39 @@ interface DialogContentProps {
   /** Boutons, alignés en bas. */
   footer?: ReactNode;
   children?: ReactNode;
+  /** `side` : panneau à droite, qui laisse voir l'écran en dessous. */
+  placement?: "center" | "side";
   className?: string;
 }
 
-/** Boîte de dialogue : feuille qui monte du bas sur téléphone, centrée ailleurs. */
+const PLACEMENT = {
+  center:
+    "sm:inset-0 sm:m-auto sm:h-fit sm:w-[min(32rem,calc(100vw-3rem))] sm:animate-dialog-in sm:rounded-xl",
+  side: "sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[27rem] sm:animate-panel-in sm:rounded-none sm:rounded-l-xl",
+};
+
+/** Boîte de dialogue : feuille qui monte du bas sur téléphone, centrée ou latérale ailleurs. */
 export function DialogContent({
   title,
   description,
   footer,
   children,
+  placement = "center",
   className,
 }: DialogContentProps) {
   return (
     <Primitive.Portal>
-      <Primitive.Overlay className="fixed inset-0 z-40 animate-overlay-in bg-ink/55" />
+      <Primitive.Overlay
+        className={cn(
+          "fixed inset-0 z-40 animate-overlay-in bg-ink/55",
+          placement === "side" && "sm:bg-ink/25",
+        )}
+      />
       <Primitive.Content
         {...(description ? {} : { "aria-describedby": undefined })}
         className={cn(
           "fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] animate-sheet-in flex-col rounded-t-xl bg-paper shadow-overlay focus:outline-none",
-          "sm:inset-0 sm:m-auto sm:h-fit sm:w-[min(32rem,calc(100vw-3rem))] sm:animate-dialog-in sm:rounded-xl",
+          PLACEMENT[placement],
           className,
         )}
       >
@@ -53,7 +67,7 @@ export function DialogContent({
             </Button>
           </Primitive.Close>
         </header>
-        {children && <div className="overflow-y-auto px-6 pt-1 pb-6">{children}</div>}
+        {children && <div className="flex-1 overflow-y-auto px-6 pt-1 pb-6">{children}</div>}
         {footer && (
           <footer className="flex flex-col-reverse gap-2 border-t border-line px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end">
             {footer}
