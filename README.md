@@ -2,9 +2,17 @@
 
 Application de prise de rendez-vous pour un salon de coiffure et barbier. Les clients réservent en ligne, l'équipe suit son agenda. Le salon est fictif : c'est un projet de démonstration.
 
+## Ce que fait la face client
+
+- Réservation en quatre étapes, sans compte obligatoire : prestations, coiffeur ou « sans préférence », horaire, coordonnées.
+- Confirmation avec fichier d'agenda et lien personnel pour déplacer ou annuler, dans la limite fixée par le salon.
+- Compte avec rendez-vous à venir, visites passées et reprise d'un rendez-vous en un geste.
+- Courriels de confirmation, rappel, déplacement et annulation, rédigés et consultables, jamais envoyés.
+- Application installable sur téléphone, avec une page hors ligne.
+
 ## Pile technique
 
-Next.js 16 (App Router, composants et actions serveur), TypeScript strict, Tailwind CSS v4, PostgreSQL 17, Drizzle ORM, zod, Radix pour l'accessibilité des dialogues, onglets et notifications, Vitest.
+Next.js 16 (App Router, composants et actions serveur), TypeScript strict, Tailwind CSS v4, PostgreSQL 17, Drizzle ORM, zod, Radix pour l'accessibilité des dialogues, onglets et notifications, Vitest, Playwright.
 
 ## Lancer en local
 
@@ -22,7 +30,7 @@ Les données sont ancrées sur la date du jour. Relancer `npm run db:reset` pour
 
 ## Comptes de démonstration
 
-La page `/connexion` propose deux accès en un clic. Tous les comptes ont le mot de passe `maison-severin`.
+La page `/connexion` propose trois accès en un clic. Tous les comptes ont le mot de passe `maison-severin`.
 
 | Rôle | Courriel |
 | --- | --- |
@@ -38,10 +46,12 @@ La page `/connexion` propose deux accès en un clic. Tous les comptes ont le mot
 | `npm run build` puis `npm start` | version de production (base peuplée requise) |
 | `npm run lint`, `npm run typecheck` | contrôles statiques |
 | `npm test` | tests unitaires et d'intégration |
+| `npm run test:e2e` | parcours complets dans Chrome, sur un build servi au port 3201 |
 | `npm run db:migrate` | applique les migrations |
 | `npm run db:seed` | **efface** les données et recrée la démonstration |
 | `npm run db:reset` | supprime le schéma, puis migre et peuple |
 | `npm run screens` | captures d'écran dans `.screens/`, application lancée |
+| `npm run icons` | régénère les icônes PNG depuis l'emblème |
 
 ## Deux garanties
 
