@@ -2,6 +2,19 @@ import { defineConfig, devices } from "@playwright/test";
 
 export const E2E_URL = "http://localhost:3201";
 
+/**
+ * `E2E_WEBKIT=1` rejoue les parcours sous WebKit, le moteur de Safari, en gabarit
+ * iPhone 13 ; `E2E_WEBKIT="iPhone SE"` choisit un autre appareil. Un seul par
+ * lancement : les parcours modifient la base. `WEBKIT_EXECUTABLE` désigne un lanceur
+ * quand il manque au système des bibliothèques attendues par ce WebKit.
+ */
+const { E2E_WEBKIT, WEBKIT_EXECUTABLE } = process.env;
+const webkit = {
+  ...(devices[E2E_WEBKIT ?? ""] ?? devices["iPhone 13"]),
+  launchOptions: { executablePath: WEBKIT_EXECUTABLE },
+};
+const chrome = { ...devices["Pixel 7"], channel: "chrome" };
+
 /** Parcours complets sur le build de production, avec la base de test repeuplée. */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -13,9 +26,7 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 10_000 },
   use: {
-    ...devices["Pixel 7"],
     baseURL: E2E_URL,
-    channel: "chrome",
     locale: "fr-FR",
     // Un téléphone réglé loin de Paris doit lire les heures du salon.
     timezoneId: "America/Montreal",
@@ -23,6 +34,7 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
+  projects: [E2E_WEBKIT ? { name: "webkit", use: webkit } : { name: "chrome", use: chrome }],
   webServer: {
     command: "tsx tests/e2e/server.ts",
     url: E2E_URL,

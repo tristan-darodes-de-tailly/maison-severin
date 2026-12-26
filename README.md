@@ -66,6 +66,7 @@ La page `/connexion` propose trois accès en un clic. Tous les comptes ont le mo
 | `npm run lint`, `npm run typecheck` | contrôles statiques |
 | `npm test` | tests unitaires et d'intégration |
 | `npm run test:e2e` | parcours complets dans Chrome, sur un build servi au port 3201 |
+| `E2E_WEBKIT=1 npm run test:e2e` | les mêmes sous WebKit, le moteur de Safari, en gabarit iPhone (`npx playwright install webkit` au préalable) |
 | `npm run db:migrate` | applique les migrations |
 | `npm run db:seed` | **efface** les données et recrée la démonstration |
 | `npm run db:reset` | supprime le schéma, puis migre et peuple |
