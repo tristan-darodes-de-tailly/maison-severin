@@ -129,7 +129,7 @@ export interface PeriodReport {
     totals: (number | null)[];
   };
   categories: { id: string; name: string; revenueCents: number; count: number }[];
-  services: { name: string; count: number; revenueCents: number }[];
+  services: { id: string; name: string; count: number; revenueCents: number }[];
 }
 
 export async function getPeriodReport(
@@ -220,7 +220,7 @@ export async function getPeriodReport(
       .map(([id, lines]) => ({ id, name: lines[0].category ?? "Prestations supprimées", ...totals(lines) }))
       .sort(byRevenue),
     services: [...Map.groupBy(sold, ({ serviceId, name }) => serviceId ?? name)]
-      .map(([, lines]) => ({ name: lines[lines.length - 1].name, ...totals(lines) }))
+      .map(([id, lines]) => ({ id, name: lines[lines.length - 1].name, ...totals(lines) }))
       .sort((a, b) => b.count - a.count || byRevenue(a, b)),
   };
 }

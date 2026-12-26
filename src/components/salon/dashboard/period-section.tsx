@@ -142,7 +142,7 @@ export async function PeriodSection({ searchParams }: { searchParams: Promise<{ 
               <RankedBars
                 name="Prestations les plus demandées"
                 bars={report.services.slice(0, TOP).map((service) => ({
-                  key: service.name,
+                  key: service.id,
                   name: service.name,
                   value: service.count,
                   label: service.count,
@@ -152,7 +152,7 @@ export async function PeriodSection({ searchParams }: { searchParams: Promise<{ 
                 caption="Toutes les prestations réalisées"
                 columns={["Prestation", "Réalisées", "Montant"]}
                 rows={report.services.map((service) => ({
-                  key: service.name,
+                  key: service.id,
                   cells: [service.name, service.count, wholeEuros(service.revenueCents)],
                 }))}
               />
