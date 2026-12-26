@@ -195,20 +195,35 @@ export const FIRST_NAMES: Record<Audience, string[]> = {
 
 export const LAST_NAMES = ["Achard", "Barbier", "Bellanger", "Benali", "Berthet", "Blanchard", "Bonnefoy", "Bouvard", "Carlier", "Chambon", "Charvet", "Chevrier", "Cissé", "Collet", "Cordier", "Dalmasso", "Delorme", "Desmoulins", "Diallo", "Dufour", "Dumortier", "Fabre", "Faucher", "Ferrand", "Fontanel", "Gaillard", "Garnier", "Giraudon", "Gonnet", "Guichard", "Haddad", "Jacquemin", "Jourdan", "Kaci", "Lacombe", "Lambert", "Laurencin", "Lefort", "Mallet", "Marchetti", "Mercier", "Meunier", "Monnet", "Nguyen", "Ollier", "Pasquier", "Pelletier", "Perrachon", "Poncet", "Rambaud", "Revol", "Rivoire", "Rochas", "Roussel", "Sabatier", "Savary", "Tissot", "Traoré", "Vallet", "Verdier", "Vialle", "Zerbib"];
 
-export const CUSTOMER_NOTES = [
+const SHARED_NOTES = [
   "Préfère le silence pendant la coupe.",
   "Cuir chevelu sensible : eau tiède.",
   "Allergie au parfum. Produits neutres uniquement.",
   "Épi marqué à l’arrière gauche.",
   "Toujours en avance de dix minutes.",
-  "Café allongé, sans sucre.",
-  "Couleur : base 6, reflet doré. Voir fiche technique.",
-  "Laisser de la longueur sur le dessus.",
-  "Vient souvent avec son chien, prévoir le tapis.",
-  "Test de sensibilité fait en septembre.",
   "Prévenir par SMS plutôt que par téléphone.",
-  "Demande en général un dégradé bas, contours au rasoir.",
 ];
+
+export const CUSTOMER_NOTES: Record<Audience, string[]> = {
+  women: [
+    ...SHARED_NOTES,
+    "Café allongé, sans sucre.",
+    "Couleur : base 6, reflet doré. Voir fiche technique.",
+    "Test de sensibilité fait en septembre.",
+    "Vient souvent avec son chien, prévoir le tapis.",
+  ],
+  men: [
+    ...SHARED_NOTES,
+    "Laisser de la longueur sur le dessus.",
+    "Demande en général un dégradé bas, contours au rasoir.",
+    "Vient souvent avec son chien, prévoir le tapis.",
+  ],
+  children: [
+    "Épi marqué à l’arrière gauche.",
+    "N’aime pas le bruit de la tondeuse : ciseaux seulement.",
+    "Vient avec son frère, prévoir deux créneaux de suite.",
+  ],
+};
 
 export const BOOKING_NOTES = [
   "Je risque d’avoir cinq minutes de retard.",

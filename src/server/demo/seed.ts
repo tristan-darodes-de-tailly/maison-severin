@@ -49,7 +49,8 @@ import { Random } from "./random";
 const SEED = 1789;
 const HISTORY_DAYS = 60;
 const UPCOMING_DAYS = 14;
-const CUSTOMER_COUNT = 120;
+/** De quoi espacer les visites comme dans la vraie vie : trois à dix semaines. */
+const CUSTOMER_COUNT = 460;
 /** Les courriels ne sont rédigés que pour la période récente. */
 const EMAIL_HISTORY_DAYS = 7;
 
@@ -268,7 +269,7 @@ function createCustomers(random: Random, stylists: schema.Stylist[], today: Loca
         0,
       ),
     );
-    const isNew = !isDemoClient && random.chance(0.38);
+    const isNew = !isDemoClient && random.chance(0.17);
     const joinedOn = isNew
       ? addDays(today, random.integer(-HISTORY_DAYS + 5, UPCOMING_DAYS - 4))
       : null;
@@ -280,8 +281,8 @@ function createCustomers(random: Random, stylists: schema.Stylist[], today: Loca
       lastName,
       email: hasEmail ? `${slugify(firstName)}.${slugify(lastName)}@courriel.example` : null,
       // 06 39 98 : tranche de mobiles réservée aux œuvres de fiction.
-      phone: `063998${String(random.integer(0, 9999)).padStart(4, "0")}`,
-      notes: random.chance(0.28) ? random.pick(CUSTOMER_NOTES) : "",
+      phone: `063998${String((index * 7919 + SEED) % 10_000).padStart(4, "0")}`,
+      notes: random.chance(0.28) ? random.pick(CUSTOMER_NOTES[audience]) : "",
       // Recalculé plus loin pour les nouveaux clients.
       createdAt: new Date(now.getTime() - random.integer(80, 900) * DAY),
     };
@@ -311,8 +312,8 @@ function chooseCustomer(
   );
   const sinceLastVisit = (customer: DemoCustomer) =>
     Math.min(...customer.visits.map((visit) => Math.abs(daysBetween(visit, date))), Infinity);
-  // Vingt jours entre deux visites, sinon treize, sinon six.
-  for (const minimumGap of [20, 13, 6, 1]) {
+  // Quatre semaines entre deux visites ; moins quand personne d'autre n'est libre.
+  for (const minimumGap of [28, 21, 14, 7, 1]) {
     const rested = eligible.filter((customer) => sinceLastVisit(customer) >= minimumGap);
     if (rested.length > 0) {
       return random.weighted(

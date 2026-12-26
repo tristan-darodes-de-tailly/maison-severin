@@ -29,7 +29,7 @@ describe("peuplement", () => {
   ])("produit des données cohérentes au %s", async (moment) => {
     const now = new Date(moment);
     const summary = await seedDemo(database, now);
-    expect(summary.customers).toBe(120);
+    expect(summary.customers).toBe(460);
     expect(summary.upcoming).toBeGreaterThan(50);
 
     const appointments = await database.select().from(schema.appointments);

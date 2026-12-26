@@ -73,7 +73,7 @@ Cette direction doit trancher avec un site vitrine sombre et dessiné au trait, 
 
 - Un bandeau discret indique que les données sont fictives.
 - La page de connexion propose deux accès en un clic : « Entrer comme gérant » et « Entrer comme coiffeur ».
-- Un script de peuplement crée des données réalistes **ancrées sur la date du jour** : environ 120 clients, 60 jours d'historique pour les statistiques, 14 jours de rendez-vous à venir. Le générateur est déterministe (graine fixe).
+- Un script de peuplement crée des données réalistes **ancrées sur la date du jour** : environ 460 clients (pour des visites espacées de façon crédible), 60 jours d'historique pour les statistiques, 14 jours de rendez-vous à venir. Le générateur est déterministe (graine fixe).
 - Une route protégée par un secret réinitialise les données, pour une tâche planifiée nocturne une fois l'application en ligne.
 
 ## 7. Données fictives
