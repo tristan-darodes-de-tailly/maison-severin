@@ -49,7 +49,7 @@ export function AppointmentBlock({
   const icon = (
     <Icon
       aria-hidden
-      className={cn("size-3.5 shrink-0", look.text, isOrdinary && "@max-[10.5rem]:hidden")}
+      className={cn("size-3.5 shrink-0", look.text, isOrdinary && "@max-[12rem]:hidden")}
       strokeWidth={2.25}
     />
   );
@@ -85,13 +85,13 @@ export function AppointmentBlock({
           <>
             <span className="flex items-center gap-1.5">
               <span className="min-w-0 flex-1 truncate">
-                <span className={cn("tabular-nums", !isShort && "@max-[10.5rem]:hidden")}>{time} </span>
+                <span className={cn("tabular-nums", !isShort && "@max-[12rem]:hidden")}>{time} </span>
                 <span className="font-semibold">{name}</span>
               </span>
               {icon}
             </span>
             <span className={isShort ? "sr-only" : "truncate text-soft"}>
-              <span className="hidden tabular-nums @max-[10.5rem]:inline">{time} </span>
+              <span className="hidden tabular-nums @max-[12rem]:inline">{time} </span>
               {services}
             </span>
           </>
@@ -102,7 +102,7 @@ export function AppointmentBlock({
                 {timesOf(appointment)}
               </span>
               {mark && (
-                <span aria-hidden className={cn("truncate font-semibold @max-[10.5rem]:hidden", look.text)}>
+                <span aria-hidden className={cn("truncate font-semibold @max-[12rem]:hidden", look.text)}>
                   {look.label}
                 </span>
               )}

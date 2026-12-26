@@ -142,6 +142,10 @@ export function TimeGrid({
   return (
     <div
       ref={scroller}
+      role="region"
+      aria-label="Grille de l’agenda"
+      // Un jour sans rendez-vous se fait défiler au clavier aussi.
+      tabIndex={0}
       className={cn(
         "relative isolate max-h-[max(28rem,calc(100dvh-11.25rem))] overflow-auto rounded-lg bg-paper ring-1 ring-line",
         target && "cursor-grabbing select-none [&_*]:cursor-grabbing",
