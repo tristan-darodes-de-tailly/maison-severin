@@ -43,3 +43,6 @@ next-env.d.ts
 
 # captures d'écran locales
 /.screens/
+
+# tests de bout en bout
+/.playwright/
