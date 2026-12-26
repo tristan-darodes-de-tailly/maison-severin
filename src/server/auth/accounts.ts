@@ -1,13 +1,14 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "@/db";
 import { PG, postgresError } from "@/db/errors";
-import { customers, users, type UserRole } from "@/db/schema";
+import { customers, stylists, users, type UserRole } from "@/db/schema";
 import { clearRateLimit, consumeRateLimit, RATE_LIMITS } from "../security/rate-limit";
 import { hashPassword, verifyPassword } from "./password";
+import { isAccessCut } from "./sessions";
 
 export type AuthResult =
   | { ok: true; userId: string; role: UserRole }
-  | { ok: false; reason: "invalid_credentials" | "email_taken" }
+  | { ok: false; reason: "invalid_credentials" | "email_taken" | "access_cut" }
   | { ok: false; reason: "rate_limited"; retryAfterMinutes: number };
 
 /** Empreinte d'un mot de passe que personne ne connaît, calculée une seule fois. */
@@ -31,12 +32,23 @@ export async function authenticate(
     return { ok: false, reason: "rate_limited", retryAfterMinutes: blocked.retryAfterMinutes };
   }
 
-  const [user] = await database.select().from(users).where(eq(users.email, email));
+  const [user] = await database
+    .select({
+      id: users.id,
+      role: users.role,
+      passwordHash: users.passwordHash,
+      stylistActive: stylists.active,
+    })
+    .from(users)
+    .leftJoin(stylists, eq(stylists.userId, users.id))
+    .where(eq(users.email, email));
   decoy ??= hashPassword(crypto.randomUUID());
   const matches = await verifyPassword(password, user?.passwordHash ?? (await decoy));
   if (!user || !matches) return { ok: false, reason: "invalid_credentials" };
 
   await clearRateLimit(database, RATE_LIMITS.loginByAccount, account);
+  // Dit seulement après le bon mot de passe : un inconnu n'apprend rien.
+  if (isAccessCut(user.role, user.stylistActive)) return { ok: false, reason: "access_cut" };
   return { ok: true, userId: user.id, role: user.role };
 }
 

@@ -18,6 +18,13 @@ export interface CurrentUser {
   customerId: string | null;
 }
 
+/**
+ * Un coiffeur désactivé perd l'espace salon. Pas le gérant : retiré de l'agenda,
+ * il dirige toujours le salon et doit pouvoir se remettre au planning.
+ */
+export const isAccessCut = (role: UserRole, stylistActive: boolean | null) =>
+  role === "staff" && stylistActive === false;
+
 /** Identifiant de la session en base, tiré du jeton du cookie. */
 export const sessionId = (token: string) => createHash("sha256").update(token).digest("hex");
 
@@ -46,6 +53,7 @@ export async function findSessionUser(
       stylistId: stylists.id,
       stylistFirstName: stylists.firstName,
       stylistLastName: stylists.lastName,
+      stylistActive: stylists.active,
       customerId: customers.id,
       customerFirstName: customers.firstName,
       customerLastName: customers.lastName,
@@ -55,7 +63,7 @@ export async function findSessionUser(
     .leftJoin(stylists, eq(stylists.userId, users.id))
     .leftJoin(customers, eq(customers.userId, users.id))
     .where(and(eq(sessions.id, sessionId(token)), gt(sessions.expiresAt, now)));
-  if (!row) return null;
+  if (!row || isAccessCut(row.role, row.stylistActive)) return null;
   return {
     id: row.id,
     email: row.email,

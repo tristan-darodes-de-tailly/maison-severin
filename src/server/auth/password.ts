@@ -2,7 +2,7 @@
  * Hachage scrypt. Les paramètres sont écrits dans l'empreinte : on peut les
  * durcir plus tard sans invalider les comptes existants.
  */
-import { randomBytes, scrypt, timingSafeEqual, type ScryptOptions } from "node:crypto";
+import { randomBytes, randomInt, scrypt, timingSafeEqual, type ScryptOptions } from "node:crypto";
 
 // Réglage recommandé par l'OWASP pour 32 Mo de mémoire par calcul.
 const COST = { N: 2 ** 15, r: 8, p: 3 };
@@ -36,4 +36,13 @@ export async function verifyPassword(password: string, stored: string): Promise<
     p: Number(p),
   });
   return timingSafeEqual(actual, expected);
+}
+
+/** Sans 0, 1, i, l ni o : ce mot de passe se dicte et se recopie. */
+const READABLE = "23456789abcdefghjkmnpqrstuvwxyz";
+
+/** Mot de passe remis à un coiffeur, comme « k7wd-p3xm-9raf » : 59 bits d'aléa. */
+export function createTemporaryPassword(): string {
+  const group = () => Array.from({ length: 4 }, () => READABLE[randomInt(READABLE.length)]).join("");
+  return [group(), group(), group()].join("-");
 }

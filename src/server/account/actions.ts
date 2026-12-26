@@ -5,10 +5,9 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { db } from "@/db";
 import { SESSION_COOKIE } from "@/lib/auth-routes";
-import { env } from "@/lib/env";
 import { emailAddress, fieldErrors, password, personName, phoneNumber } from "@/lib/validation";
 import { requireRole } from "../auth/session";
-import { DEMO_ACCOUNTS } from "../demo/accounts";
+import { isSharedAccount } from "../demo/accounts";
 import { changeCredentials, updateIdentity, type CredentialsResult } from "./service";
 
 export interface SettingsState {
@@ -48,9 +47,6 @@ export async function saveIdentity(_: SettingsState, form: FormData): Promise<Se
   return { saved: "Coordonnées enregistrées.", values };
 }
 
-/** Le compte partagé de la démonstration doit rester ouvert à tous les visiteurs. */
-const isSharedAccount = (email: string) =>
-  env().DEMO_MODE && Object.values<string>(DEMO_ACCOUNTS).includes(email);
 const SHARED_ACCOUNT_MESSAGE =
   "Ce compte est partagé par tous les visiteurs de la démonstration : ses identifiants ne changent pas. Créez le vôtre pour essayer.";
 

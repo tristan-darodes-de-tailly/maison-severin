@@ -4,8 +4,8 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
-import { users } from "@/db/schema";
-import { homePathFor, safeNextPath } from "@/lib/auth-routes";
+import { stylists, users } from "@/db/schema";
+import { homePathFor, LOGIN_PATH, safeNextPath } from "@/lib/auth-routes";
 import { env } from "@/lib/env";
 import {
   emailAddress,
@@ -18,6 +18,7 @@ import { DEMO_ACCOUNTS } from "../demo/accounts";
 import { consumeRateLimit, RATE_LIMITS } from "../security/rate-limit";
 import { authenticate, registerClient, type AuthResult } from "./accounts";
 import { clientAddress, endSession, startSession } from "./session";
+import { isAccessCut } from "./sessions";
 
 /** État d'un formulaire de compte, lu par `useActionState`. */
 export interface AccountFormState {
@@ -53,6 +54,8 @@ function messageFor(result: Extract<AuthResult, { ok: false }>): string {
       return "Courriel ou mot de passe incorrect.";
     case "email_taken":
       return "Un compte existe déjà avec cette adresse. Connectez-vous.";
+    case "access_cut":
+      return "Votre accès à l’espace salon a été coupé. Adressez-vous au gérant.";
     case "rate_limited":
       return `Trop de tentatives. Réessayez dans ${result.retryAfterMinutes} min.`;
   }
@@ -88,17 +91,29 @@ export async function signUp(_: AccountFormState, form: FormData): Promise<Accou
 }
 
 /** Accès en un clic, ouvert seulement en mode démonstration. */
-export async function enterDemo(form: FormData): Promise<void> {
-  if (!env().DEMO_MODE) redirect("/connexion");
-  const { allowed } = await consumeRateLimit(db(), RATE_LIMITS.demoLogin, await clientAddress());
-  if (!allowed) redirect("/connexion");
+export async function enterDemo(_: AccountFormState, form: FormData): Promise<AccountFormState> {
+  const profile = z.enum(["owner", "staff", "client"]).safeParse(form.get("profile"));
+  if (!env().DEMO_MODE || !profile.success) redirect(LOGIN_PATH);
 
-  const profile = z.enum(["owner", "staff", "client"]).parse(form.get("profile"));
+  const { allowed, retryAfterMinutes } = await consumeRateLimit(
+    db(),
+    RATE_LIMITS.demoLogin,
+    await clientAddress(),
+  );
+  if (!allowed) return { message: messageFor({ ok: false, reason: "rate_limited", retryAfterMinutes }) };
+
   const [user] = await db()
-    .select({ id: users.id, role: users.role })
+    .select({ id: users.id, role: users.role, stylistActive: stylists.active })
     .from(users)
-    .where(eq(users.email, DEMO_ACCOUNTS[profile]));
+    .leftJoin(stylists, eq(stylists.userId, users.id))
+    .where(eq(users.email, DEMO_ACCOUNTS[profile.data]));
   if (!user) throw new Error("Compte de démonstration absent. Lancez `npm run db:seed`.");
+  if (isAccessCut(user.role, user.stylistActive)) {
+    return {
+      message:
+        "Ce coiffeur a été désactivé par un autre visiteur : son accès est coupé. Entrez comme gérant pour le réactiver.",
+    };
+  }
 
   await startSession(user.id);
   redirect(homePathFor(user.role));

@@ -1,7 +1,6 @@
 import { CalendarDays, ChartNoAxesColumn, UserRound } from "lucide-react";
 import { env } from "@/lib/env";
-import { enterDemo } from "@/server/auth/actions";
-import { SubmitButton } from "../ui/submit-button";
+import { DemoEntry } from "./demo-entry";
 
 const ACCESSES = [
   {
@@ -36,14 +35,11 @@ export function DemoAccess() {
       <ul className="mt-6 grid gap-6">
         {ACCESSES.map(({ profile, label, description, icon: Icon }) => (
           <li key={profile}>
-            <form action={enterDemo} className="grid gap-2">
-              <input type="hidden" name="profile" value={profile} />
-              <SubmitButton size="lg" variant="solid" className="justify-start px-5">
-                <Icon aria-hidden />
-                {label}
-              </SubmitButton>
-              <p className="text-sm text-muted">{description}</p>
-            </form>
+            <DemoEntry profile={profile}>
+              <Icon aria-hidden />
+              {label}
+            </DemoEntry>
+            <p className="mt-2 text-sm text-muted">{description}</p>
           </li>
         ))}
       </ul>
