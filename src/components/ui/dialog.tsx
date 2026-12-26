@@ -46,6 +46,13 @@ export function DialogContent({
       />
       <Primitive.Content
         {...(description ? {} : { "aria-describedby": undefined })}
+        onEscapeKeyDown={(event) => {
+          // Échap ferme d'abord la liste ouverte dans un champ de recherche.
+          const { target } = event;
+          if (target instanceof HTMLElement && target.role === "combobox" && target.ariaExpanded === "true") {
+            event.preventDefault();
+          }
+        }}
         className={cn(
           "fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] animate-sheet-in flex-col rounded-t-xl bg-paper shadow-overlay focus:outline-none",
           PLACEMENT[placement],
