@@ -147,3 +147,11 @@ test("tout le parcours se fait au clavier", async ({ page }) => {
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/confirmation$/);
 });
+
+test("une page ouverte depuis le bas d'une autre s'affiche par le haut", async ({ page }) => {
+  await enterAs(page, "client");
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await page.getByRole("link", { name: /Reprendre le même/ }).last().click();
+  await expect(page.getByRole("heading", { name: "Jour et heure" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});

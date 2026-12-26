@@ -28,7 +28,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${geist.variable} ${bricolage.variable}`}>
+    // L’attribut suspend le défilement doux pendant un changement de page.
+    <html lang="fr" data-scroll-behavior="smooth" className={`${geist.variable} ${bricolage.variable}`}>
       <body>
         <a
           href="#contenu"
