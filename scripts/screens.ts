@@ -96,6 +96,9 @@ async function capture(browser: Browser, scene: Scene, device: keyof typeof VIEW
   }));
   if (overflow > 0) console.warn(`  débordement horizontal de ${overflow} px : ${scene.name}`);
 
+  // Sans quoi l'en-tête collant apparaît au milieu d'une capture pleine page.
+  if (!scene.viewportOnly) await page.evaluate(() => window.scrollTo(0, 0));
+
   if (scene.viewportOnly) {
     await page.screenshot({ path: `${OUTPUT}/${scene.name}-${device}.png` });
     console.log(`${scene.name} (${device}) : partie visible`);
