@@ -1,3 +1,51 @@
 # Maison Séverin
 
-Application de prise de rendez-vous pour un salon de coiffure fictif.
+Application de prise de rendez-vous pour un salon de coiffure et barbier. Les clients réservent en ligne, l'équipe suit son agenda. Le salon est fictif : c'est un projet de démonstration.
+
+## Pile technique
+
+Next.js 16 (App Router, composants et actions serveur), TypeScript strict, Tailwind CSS v4, PostgreSQL 17, Drizzle ORM, zod, Radix pour l'accessibilité des dialogues, onglets et notifications, Vitest.
+
+## Lancer en local
+
+Il faut Node.js 22 ou plus récent, et Docker ou Podman.
+
+```bash
+npm install
+cp .env.example .env
+docker compose up -d     # ou : podman compose up -d
+npm run db:reset         # crée le schéma et les données de démonstration
+npm run dev              # http://localhost:3200
+```
+
+Les données sont ancrées sur la date du jour. Relancer `npm run db:reset` pour les rafraîchir.
+
+## Comptes de démonstration
+
+La page `/connexion` propose deux accès en un clic. Tous les comptes ont le mot de passe `maison-severin`.
+
+| Rôle | Courriel |
+| --- | --- |
+| Gérant | `severin@maison-severin.example` |
+| Coiffeur | `malo@maison-severin.example` |
+| Client | `camille.vasseur@courriel.example` |
+
+## Commandes
+
+| Commande | Effet |
+| --- | --- |
+| `npm run dev` | serveur de développement, port 3200 |
+| `npm run build` puis `npm start` | version de production (base peuplée requise) |
+| `npm run lint`, `npm run typecheck` | contrôles statiques |
+| `npm test` | tests unitaires et d'intégration |
+| `npm run db:migrate` | applique les migrations |
+| `npm run db:seed` | **efface** les données et recrée la démonstration |
+| `npm run db:reset` | supprime le schéma, puis migre et peuple |
+| `npm run screens` | captures d'écran dans `.screens/`, application lancée |
+
+## Deux garanties
+
+- **Pas de double réservation.** Une contrainte d'exclusion PostgreSQL interdit deux rendez-vous qui se chevauchent pour un même coiffeur, même si deux personnes valident au même instant. Les tests d'intégration le vérifient.
+- **L'heure du salon fait foi.** Les instants sont stockés en UTC, les horaires s'entendent à Paris, et les deux changements d'heure annuels sont testés.
+
+Le fonctionnement interne est décrit dans [docs/architecture.md](docs/architecture.md).
