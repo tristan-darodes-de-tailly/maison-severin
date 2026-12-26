@@ -2,7 +2,7 @@
  * Lecture de l'agenda pour l'écran. Tout est en identifiants, nombres et
  * chaînes : la même forme sert au rendu serveur et à la route JSON.
  */
-import { and, asc, eq, gt, inArray, lt, ne } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, lt, lte, min, ne } from "drizzle-orm";
 import type { Database } from "@/db";
 import {
   appointmentLines,
@@ -192,4 +192,62 @@ export async function findAppointmentDay(
     .from(appointments)
     .where(eq(appointments.id, id));
   return found ? localDateOf(found.startsAt) : null;
+}
+
+export interface UpcomingAppointment {
+  id: string;
+  start: number;
+  customerName: string;
+  customerNote: string;
+  stylistName: string;
+  services: string;
+}
+
+/** Prochains rendez-vous, de tout le salon ou d'un seul coiffeur. */
+export async function getUpcoming(
+  database: Database,
+  { stylistId, limit }: { stylistId?: string; limit: number },
+  now = new Date(),
+): Promise<UpcomingAppointment[]> {
+  const rows = await database.query.appointments.findMany({
+    where: and(
+      eq(appointments.status, "confirmed"),
+      gt(appointments.startsAt, now),
+      stylistId ? eq(appointments.stylistId, stylistId) : undefined,
+    ),
+    orderBy: [asc(appointments.startsAt), asc(appointments.id)],
+    limit,
+    with: {
+      customer: { columns: { firstName: true, lastName: true } },
+      stylist: { columns: { firstName: true } },
+      lines: { orderBy: asc(appointmentLines.position), columns: { name: true } },
+    },
+  });
+  return rows.map(({ id, startsAt, customer, customerNote, stylist, lines }) => ({
+    id,
+    start: startsAt.getTime(),
+    customerName: `${customer.firstName} ${customer.lastName}`,
+    customerNote,
+    stylistName: stylist.firstName,
+    services: lines.map(({ name }) => name).join(", "),
+  }));
+}
+
+/** Rendez-vous terminés et jamais pointés : ils manquent au chiffre d'affaires. */
+export async function getUnchecked(
+  database: Database,
+  stylistId?: string,
+  now = new Date(),
+): Promise<{ count: number; oldestDay: LocalDate | null }> {
+  const [row] = await database
+    .select({ total: count(), oldest: min(appointments.startsAt) })
+    .from(appointments)
+    .where(
+      and(
+        eq(appointments.status, "confirmed"),
+        lte(appointments.endsAt, now),
+        stylistId ? eq(appointments.stylistId, stylistId) : undefined,
+      ),
+    );
+  return { count: row.total, oldestDay: row.oldest && localDateOf(row.oldest) };
 }
