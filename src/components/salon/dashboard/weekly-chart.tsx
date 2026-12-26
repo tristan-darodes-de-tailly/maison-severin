@@ -6,6 +6,8 @@ import type { WeekActivity } from "@/server/salon/stats";
 import { ChartTable } from "./chart-table";
 
 const PLOT_HEIGHT = 168;
+/** Au téléphone, les semaines les plus anciennes ne sont que dans le tableau. */
+const NARROW_WEEKS = 6;
 const weekOf = (monday: string) => formatLocalDateShort(monday).replace(/^\S+\s/, "");
 const nameOf = (week: WeekActivity) =>
   week.isCurrent ? "Cette semaine" : `Semaine du ${weekOf(week.monday)}`;
@@ -14,6 +16,7 @@ const nameOf = (week: WeekActivity) =>
 export function WeeklyChart({ weeks }: { weeks: WeekActivity[] }) {
   const peak = Math.max(1, ...weeks.map(({ past, upcoming }) => past + upcoming));
   const heightOf = (count: number) => (count / peak) * PLOT_HEIGHT;
+  const isOld = (index: number) => index < weeks.length - NARROW_WEEKS;
   return (
     <>
       <ul aria-label="Légende" className="flex gap-5 text-sm text-soft">
@@ -26,11 +29,11 @@ export function WeeklyChart({ weeks }: { weeks: WeekActivity[] }) {
         </li>
       </ul>
       <div className="-mx-1 mt-4 overflow-x-auto px-1">
-        <ol className="flex min-w-[34rem] border-b border-line-strong">
+        <ol className="flex sm:min-w-[34rem] border-b border-line-strong">
           {weeks.map((week, index) => {
             const total = week.past + week.upcoming;
             return (
-              <li key={week.monday} className="relative min-w-0 flex-1">
+              <li key={week.monday} className={cn("relative min-w-0 flex-1", isOld(index) && "max-sm:hidden")}>
                 <Link
                   href={agendaHref({ mode: "week", date: week.monday, stylist: "tous" })}
                   aria-label={`${nameOf(week)} : ${week.past} rendez-vous passés, ${week.upcoming} à venir, ${formatPrice(week.revenueCents)} encaissés`}
@@ -67,11 +70,15 @@ export function WeeklyChart({ weeks }: { weeks: WeekActivity[] }) {
             );
           })}
         </ol>
-        <ol aria-hidden className="mt-1.5 flex min-w-[34rem] text-center text-xs text-muted">
-          {weeks.map((week) => (
+        <ol aria-hidden className="mt-1.5 flex sm:min-w-[34rem] text-center text-xs text-muted">
+          {weeks.map((week, index) => (
             <li
               key={week.monday}
-              className={cn("min-w-0 flex-1", week.isCurrent && "font-semibold text-ink")}
+              className={cn(
+                "min-w-0 flex-1",
+                week.isCurrent && "font-semibold text-ink",
+                isOld(index) && "max-sm:hidden",
+              )}
             >
               {week.isCurrent ? "cette sem." : weekOf(week.monday)}
             </li>
