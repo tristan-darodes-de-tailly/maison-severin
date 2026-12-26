@@ -143,7 +143,7 @@ function UpcomingAppointment({
           <div>
             <p className="mb-3">
               Moins de {formatDuration(salon.cancellationLimitMinutes)} avant&nbsp;: pour changer,
-              appelez-nous.
+              appelez le salon.
             </p>
             <Button asChild variant="solid">
               <a href={`tel:${salon.phone}`}>
@@ -162,8 +162,8 @@ function PastAppointment({ appointment }: { appointment: Appointments["history"]
   const { startsAt, stylist, status, totalPriceCents, rebookHref } = appointment;
   const day = formatLongDate(startsAt);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
-      <div className="min-w-0 flex-1 basis-56">
+    <li className="flex items-start justify-between gap-x-4 py-5 sm:items-center sm:gap-x-6">
+      <div className="min-w-0 flex-1">
         <h3 className="font-semibold">{servicesOf(appointment)}</h3>
         <p className="text-muted">
           {capitalize(day)}, avec {stylist.firstName}, {formatPrice(totalPriceCents)}
@@ -173,10 +173,15 @@ function PastAppointment({ appointment }: { appointment: Appointments["history"]
           <StatusBadge status={status} className="mt-2" />
         )}
       </div>
-      <Button asChild variant="outline" className="max-sm:w-full">
-        <Link href={rebookHref} aria-label={`Reprendre le même rendez-vous que le ${day}`}>
-          <RotateCcw aria-hidden />
-          Reprendre le même
+      <Button
+        asChild
+        variant="outline"
+        className="max-sm:-mt-2.5 max-sm:-mr-3 max-sm:bg-transparent max-sm:px-3 max-sm:underline max-sm:decoration-line-strong max-sm:underline-offset-4 max-sm:ring-0"
+      >
+        <Link href={rebookHref}>
+          <RotateCcw aria-hidden className="max-sm:hidden" />
+          Reprendre
+          <span className="sr-only"> le même rendez-vous que le {day}</span>
         </Link>
       </Button>
     </li>
