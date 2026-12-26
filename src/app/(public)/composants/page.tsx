@@ -108,6 +108,7 @@ export default function ComponentsPage() {
 
       <Example title="Messages, dialogue et notifications">
         <Alert>Votre rendez-vous se modifie en ligne jusqu’à 12 heures avant.</Alert>
+        <Alert tone="success">Rendez-vous déplacé.</Alert>
         <Alert tone="error">Ce créneau vient d’être pris. Choisissez un autre horaire.</Alert>
         <div className="flex flex-wrap gap-3">
           <DialogExample />
