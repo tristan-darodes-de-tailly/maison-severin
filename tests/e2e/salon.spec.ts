@@ -8,7 +8,7 @@ const TABLET = { viewport: { width: 1024, height: 768 }, isMobile: false, hasTou
 
 /**
  * Un mercredi dans une quinzaine, vidé de ses rendez-vous. Ce jour-là, Séverin
- * travaille de 9 h à 13 h ; Malo de 10 h à 14 h puis de 15 h à 20 h.
+ * travaille de 9 h à 13 h ; Malo de 10 h à 14 h puis de 15 h à 19 h.
  */
 async function emptyWednesday(sql: Sql): Promise<LocalDate> {
   let date = addDays(localDateOf(new Date()), 14);

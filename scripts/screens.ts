@@ -5,7 +5,7 @@
  */
 import { mkdir, rm } from "node:fs/promises";
 import { and, asc, desc, eq, gt, lt, sql, type SQL } from "drizzle-orm";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { db } from "@/db";
 import { appointments, customers } from "@/db/schema";
 import { getLandingDay } from "@/server/salon/agenda";
@@ -99,16 +99,25 @@ async function openDialog(page: Page, button: string | RegExp, exact = true) {
   await settle(page);
 }
 
-/** Glisse le premier rendez-vous confirmé et garde la souris enfoncée. */
-async function dragOver(page: Page, column: number) {
-  const source = (await page.locator("[data-appointment].cursor-grab").first().boundingBox())!;
+/** Glisse un rendez-vous de Séverin vers une colonne et garde la souris enfoncée. */
+async function dragOver(page: Page, column: number, shift = 48) {
+  const block = page.locator("[data-column]").first().locator("[data-appointment].cursor-grab");
+  const source = (await block.filter({ hasText: "Coupe homme" }).first().boundingBox())!;
   const lane = (await page.locator("[data-column]").nth(column).boundingBox())!;
   await page.mouse.move(source.x + 40, source.y + 10);
   await page.mouse.down();
   await page.mouse.move(source.x + 60, source.y + 30, { steps: 4 });
-  await page.mouse.move(lane.x + 60, source.y + 58, { steps: 8 });
+  await page.mouse.move(lane.x + 60, source.y + 10 + shift, { steps: 8 });
   await settle(page);
 }
+
+async function selectMalo(page: Page) {
+  await page.getByRole("button", { name: /^Malo/ }).click();
+  await settle(page);
+}
+
+/** Colonne de Malo, qui coupe les hommes et commence à 10 h le mercredi. */
+const MALO = 2;
 
 const SALON_SCENES: Scene[] = [
   { name: "salon-tableau-de-bord", path: "/salon", as: "gerant", prepare: settle },
@@ -159,7 +168,7 @@ const SALON_SCENES: Scene[] = [
     prepare: async (page) => {
       await openDialog(page, "Rendez-vous");
       await page.getByRole("combobox", { name: "Chercher un client" }).fill("mar");
-      await page.getByRole("option").first().waitFor();
+      await page.getByRole("option").nth(1).waitFor();
     },
     viewportOnly: true,
   },
@@ -184,7 +193,7 @@ const SALON_SCENES: Scene[] = [
     name: "salon-glisser",
     path: agendaOf(nextDay(3)),
     as: "gerant",
-    prepare: (page) => dragOver(page, 0),
+    prepare: (page) => dragOver(page, MALO, 72),
     viewportOnly: true,
     on: ["bureau", "tablette"],
   },
@@ -227,12 +236,13 @@ const SALON_SCENES: Scene[] = [
     prepare: (page) => openDialog(page, "Modifier Coupe homme"),
     viewportOnly: true,
   },
-  { name: "salon-equipe", path: "/salon/equipe?coiffeur=malo", as: "gerant", prepare: settle },
+  { name: "salon-equipe", path: "/salon/equipe", as: "gerant", prepare: selectMalo },
   {
     name: "salon-equipe-impact",
-    path: "/salon/equipe?coiffeur=malo",
+    path: "/salon/equipe",
     as: "gerant",
     prepare: async (page) => {
+      await selectMalo(page);
       await page.getByRole("checkbox", { name: /^Coupe homme/ }).uncheck();
       await page.getByRole("button", { name: /Enregistrer les prestations/ }).click();
       await page.getByRole("dialog").waitFor();
@@ -329,6 +339,19 @@ async function signIn(page: Page, profile: Profile): Promise<void> {
   await page.waitForURL(/\/(salon|compte)/);
 }
 
+/** Une session par profil : la connexion est limitée en nombre d'essais. */
+const sessions = new Map<Profile, Awaited<ReturnType<BrowserContext["storageState"]>>>();
+async function sessionOf(browser: Browser, profile: Profile) {
+  const known = sessions.get(profile);
+  if (known) return known;
+  const context = await browser.newContext({ locale: "fr-FR" });
+  await signIn(await context.newPage(), profile);
+  const state = await context.storageState();
+  await context.close();
+  sessions.set(profile, state);
+  return state;
+}
+
 async function capture(browser: Browser, scene: Scene, device: Device) {
   const viewport = VIEWPORTS[device];
   const context = await browser.newContext({
@@ -337,9 +360,9 @@ async function capture(browser: Browser, scene: Scene, device: Device) {
     reducedMotion: "reduce",
     isMobile: device === "telephone",
     hasTouch: device === "telephone",
+    storageState: scene.as && (await sessionOf(browser, scene.as)),
   });
   const page = await context.newPage();
-  if (scene.as) await signIn(page, scene.as);
   await page.goto(BASE_URL + scene.path, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   // Pastille du serveur de développement.
