@@ -72,7 +72,7 @@ describe("création", () => {
 
     const stored = await findByManageToken(database, appointment.manageToken);
     expect(stored?.lines.map((line) => line.name)).toEqual(["Coupe", "Barbe"]);
-    expect(stored?.customer).toMatchObject({ firstName: "Jeanne", phone: "0612345678" });
+    expect(stored?.customer).toMatchObject({ firstName: "Jeanne", email: "jeanne@courriel.example" });
   });
 
   it("garde le prix et le nom d'origine quand le catalogue change", async () => {
@@ -175,7 +175,7 @@ describe("fiches clients", () => {
     });
     expect(second.customerId).toBe(first.customerId);
     const [customer] = await database.select().from(schema.customers);
-    expect(customer).toMatchObject({ firstName: "Jeanne", phone: "0612345678" });
+    expect(customer).toMatchObject({ firstName: "Jeanne", email: "jeanne@courriel.example" });
   });
 
   it("distingue deux personnes qui partagent un courriel", async () => {
@@ -631,6 +631,13 @@ describe("lecture des disponibilités", () => {
     const { days } = await getRescheduleCalendar(database, appointment, NOW);
     const tuesday = days.find((day) => day.date === TUESDAY)!;
     expect(tuesday.slots[0]).toEqual({ minutes: 540, stylists: ["ines", "malo"] });
+  });
+
+  it("ne donne au porteur du lien ni téléphone ni compte", async () => {
+    const { manageToken } = await book();
+    const found = await findByManageToken(database, manageToken);
+    expect(found?.customer).toEqual({ firstName: "Jeanne", email: "jeanne@courriel.example" });
+    expect(found?.stylist).toEqual({ slug: "ines", firstName: "Inès", active: true });
   });
 
   it("refuse un jeton de gestion mal formé ou inconnu", async () => {
