@@ -10,8 +10,6 @@ const CURRENT = "bg-paper text-ink shadow-raised";
 interface Option {
   label: ReactNode;
   current: boolean;
-  /** Nom accessible, si le libellé est abrégé. */
-  name?: string;
 }
 
 /** Choix exclusif entre quelques vues, porté par l'adresse. */
@@ -31,7 +29,6 @@ export function SegmentedLinks({
         <Link
           key={option.href}
           href={option.href}
-          aria-label={option.name}
           aria-current={option.current ? "page" : undefined}
           className={cn(ITEM, option.current && CURRENT)}
           {...link}
@@ -59,7 +56,6 @@ export function SegmentedButtons({
         <button
           key={option.key}
           type="button"
-          aria-label={option.name}
           aria-pressed={option.current}
           onClick={option.onSelect}
           className={cn(ITEM, option.current && CURRENT)}

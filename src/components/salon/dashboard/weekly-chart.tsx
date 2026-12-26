@@ -36,7 +36,7 @@ export function WeeklyChart({ weeks }: { weeks: WeekActivity[] }) {
               <li key={week.monday} className={cn("relative min-w-0 flex-1", isOld(index) && "max-sm:hidden")}>
                 <Link
                   href={agendaHref({ mode: "week", date: week.monday, stylist: "tous" })}
-                  aria-label={`${nameOf(week)} : ${week.past} rendez-vous passés, ${week.upcoming} à venir, ${formatPrice(week.revenueCents)} encaissés`}
+                  aria-label={`${total} rendez-vous, ${nameOf(week).toLowerCase()} : ${week.past} passés, ${week.upcoming} à venir, ${formatPrice(week.revenueCents)} encaissés`}
                   className="group flex flex-col items-center justify-end rounded-t-sm hover:bg-canvas focus-visible:-outline-offset-2"
                   style={{ height: PLOT_HEIGHT + 28 }}
                 >

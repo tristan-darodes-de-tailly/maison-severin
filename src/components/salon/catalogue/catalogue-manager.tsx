@@ -178,8 +178,8 @@ function ServiceRow({
         type="button"
         onClick={onEdit}
         className="-ml-2 min-w-0 rounded-sm px-2 py-1.5 text-left hover:underline hover:decoration-line-strong hover:underline-offset-4"
-        aria-label={`Modifier ${service.name}`}
       >
+        <span className="sr-only">Modifier </span>
         <span className={cn("block font-semibold", !service.active && "text-muted")}>
           {service.name}
           {!service.active && (

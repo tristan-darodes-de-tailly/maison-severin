@@ -110,7 +110,7 @@ function DayCard({ data, now }: { data: AgendaData; now: number }) {
         </CardTitle>
         <Link
           href={agendaHref({ date: data.from })}
-          className="text-sm font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+          className="-my-2 inline-block py-2 text-sm font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink"
         >
           Ouvrir l’agenda
         </Link>

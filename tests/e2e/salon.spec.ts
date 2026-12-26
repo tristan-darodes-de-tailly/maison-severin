@@ -70,7 +70,7 @@ test.describe("agenda sur tablette", () => {
     const creation = page.getByRole("dialog", { name: "Nouveau rendez-vous" });
     await creation.getByRole("checkbox", { name: /^Coupe homme/ }).check();
     await creation.getByRole("combobox", { name: "Coiffeur" }).selectOption({ label: "Séverin" });
-    await creation.getByRole("combobox", { name: "Heure" }).selectOption({ label: "10:00 · pris" });
+    await creation.getByRole("combobox", { name: "Heure" }).selectOption({ label: "10:00 · indisponible" });
     await expect(creation.getByRole("region", { name: "Horaire" })).toContainText("Un rendez-vous occupe déjà");
     await page.keyboard.press("Escape");
     await expect(creation).toBeHidden();
@@ -157,7 +157,7 @@ test("un prix modifié par le gérant se lit aussitôt sur l'accueil", async ({ 
   await expect(page.getByText(/34,50\s€/)).toHaveCount(0);
   await enterAs(page, "gérant");
   await page.goto("/salon/prestations");
-  await page.getByRole("button", { name: "Modifier Coupe homme", exact: true }).click();
+  await page.getByRole("button", { name: /^Modifier Coupe homme/ }).first().click();
   await page.getByRole("textbox", { name: "Prix (€)" }).fill("34,50");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();

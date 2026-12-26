@@ -11,10 +11,10 @@ import { countTrend, FigureTile, pointsTrend, relativeTrend } from "./figure-til
 import { OccupancyTable } from "./occupancy-table";
 import { RankedBars } from "./ranked-bars";
 
-const OPTIONS: { key: PeriodKey; label: string; name?: string }[] = [
+const OPTIONS: { key: PeriodKey; label: string }[] = [
   { key: "mois", label: "Ce mois" },
   { key: "mois-dernier", label: "Mois dernier" },
-  { key: "30-jours", label: "30 jours", name: "30 derniers jours" },
+  { key: "30-jours", label: "30 jours" },
 ];
 const TOP = 6;
 
@@ -48,10 +48,9 @@ export async function PeriodSection({ searchParams }: { searchParams: Promise<{ 
         <SegmentedLinks
           label="Période"
           scroll={false}
-          options={OPTIONS.map(({ key: option, label, name }) => ({
+          options={OPTIONS.map(({ key: option, label }) => ({
             href: option === "mois" ? "/salon" : `/salon?periode=${option}`,
             label,
-            name,
             current: option === key,
           }))}
         />
@@ -84,7 +83,7 @@ export async function PeriodSection({ searchParams }: { searchParams: Promise<{ 
         >
           <Link
             href="/salon/clients?tri=nouveaux"
-            className="underline decoration-line-strong underline-offset-4 hover:text-ink"
+            className="-my-2 inline-block py-2 underline decoration-line-strong underline-offset-4 hover:text-ink"
           >
             Voir les fiches
           </Link>

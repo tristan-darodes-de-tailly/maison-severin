@@ -15,7 +15,7 @@ export function DemoBanner() {
         </span>
         <Link
           href="/connexion"
-          className="font-semibold underline decoration-paper/40 underline-offset-4 hover:decoration-paper focus-visible:outline-paper"
+          className="-my-2 py-2 font-semibold underline decoration-paper/40 underline-offset-4 hover:decoration-paper focus-visible:outline-paper"
         >
           Voir l’espace salon
         </Link>
