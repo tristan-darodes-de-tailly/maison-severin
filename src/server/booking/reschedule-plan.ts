@@ -2,7 +2,7 @@
 import { eq } from "drizzle-orm";
 import type { Executor } from "@/db";
 import { appointmentLines, type Appointment, type SalonSettings } from "@/db/schema";
-import { sumServices, type BookingTotals, type SalonPlanning } from "@/domain/booking";
+import { sumServices, withKeptSkills, type BookingTotals, type SalonPlanning } from "@/domain/booking";
 import type { LocalDate } from "@/lib/time";
 import { loadPlanning } from "./planning";
 
@@ -31,15 +31,6 @@ export async function loadReschedulePlan(
   return {
     serviceIds,
     totals: sumServices(lines),
-    planning: {
-      ...planning,
-      // Le coiffeur déjà prévu garde le rendez-vous même si, depuis, la
-      // prestation a quitté le catalogue ou sa liste.
-      stylists: planning.stylists.map((stylist) =>
-        stylist.id === appointment.stylistId
-          ? { ...stylist, serviceIds: [...stylist.serviceIds, ...serviceIds] }
-          : stylist,
-      ),
-    },
+    planning: withKeptSkills(planning, appointment.stylistId, serviceIds),
   };
 }

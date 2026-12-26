@@ -30,6 +30,24 @@ const MESSAGES: Record<BookingErrorCode, string> = {
   busy: "Le salon reçoit beaucoup de demandes. Réessayez dans un instant.",
 };
 
+/** Les mêmes refus, dits à quelqu'un du salon plutôt qu'à un client. */
+const SALON_MESSAGES: Partial<Record<BookingErrorCode, string>> = {
+  unknown_stylist: "Ce coiffeur n’est plus actif.",
+  not_qualified: "Ce coiffeur ne réalise pas toutes ces prestations.",
+  too_soon: "On ne place pas de rendez-vous un jour déjà passé.",
+  salon_closed: "Le salon est fermé ce jour-là.",
+  outside_hours: "En dehors des horaires de travail.",
+  stylist_absent: "Le coiffeur est absent à cette heure.",
+  slot_taken: "Un autre rendez-vous occupe déjà cette plage.",
+  service_unavailable: "Une des prestations choisies n’est plus active.",
+  not_modifiable: "Ce rendez-vous est déjà pointé ou annulé : il ne se déplace plus.",
+  busy: "L’agenda est très sollicité. Réessayez dans un instant.",
+};
+
+export function salonMessage(code: BookingErrorCode): string {
+  return SALON_MESSAGES[code] ?? MESSAGES[code];
+}
+
 /** Refus métier attendu : le message est destiné à la personne qui réserve. */
 export class BookingError extends Error {
   constructor(readonly code: BookingErrorCode) {
