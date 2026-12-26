@@ -5,6 +5,7 @@ import { ArrowUpRight, LoaderCircle } from "lucide-react";
 import type { SlotRefusal } from "@/domain/booking";
 import { agendaHref } from "@/lib/agenda-link";
 import { capitalize, formatDay, formatPhone, formatTime } from "@/lib/format";
+import { groupBy } from "@/lib/group-by";
 import { localDateOf } from "@/lib/time";
 import { Button } from "../ui/button";
 import { Dialog, DialogClose, DialogContent } from "../ui/dialog";
@@ -23,7 +24,7 @@ export function ImpactDialog({ action }: { action: SalonActionState }) {
   const { impact, dismissImpact, isPending } = action;
   const count = impact?.displaced.length ?? 0;
   const days = [
-    ...Map.groupBy(impact?.displaced ?? [], ({ start }) => localDateOf(start)).values(),
+    ...groupBy(impact?.displaced ?? [], ({ start }) => localDateOf(start)).values(),
   ];
   return (
     <Dialog open={impact !== null} onOpenChange={(open) => !open && dismissImpact()}>

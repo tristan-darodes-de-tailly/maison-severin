@@ -11,6 +11,7 @@ import {
   formatPhone,
   formatWeekdayShort,
 } from "@/lib/format";
+import { groupBy } from "@/lib/group-by";
 import { HOUR, MINUTE, SALON_TIME_ZONE, toLocal, type LocalDate } from "@/lib/time";
 import { Button } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";
@@ -158,7 +159,7 @@ function DayStrip({
     container?.scrollBy({ left: direction * container.clientWidth * 0.8, behavior: "smooth" });
   };
 
-  const months = Map.groupBy(days, (day) => formatMonth(day.date));
+  const months = groupBy(days, (day) => formatMonth(day.date));
 
   return (
     <div role="group" aria-labelledby={`${group}-titre`} className="min-w-0">

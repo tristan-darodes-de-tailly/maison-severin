@@ -14,6 +14,7 @@ import {
   type Interval,
   type SalonPlanning,
 } from "@/domain/booking";
+import { groupBy } from "@/lib/group-by";
 import {
   addDays,
   addMinutes,
@@ -543,7 +544,7 @@ function createEmails(
 
 /** Contrôle final, avant même que la base n'applique sa propre contrainte. */
 function assertNoOverlap(created: Created): void {
-  const byStylist = Map.groupBy(
+  const byStylist = groupBy(
     created.filter(({ appointment }) => appointment.status !== "cancelled"),
     ({ appointment }) => appointment.stylistId,
   );

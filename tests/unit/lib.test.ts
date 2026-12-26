@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { safeNextPath } from "@/lib/auth-routes";
 import { formatDuration, formatMinuteOfDay, formatPhone, formatPrice, formatTime } from "@/lib/format";
+import { groupBy } from "@/lib/group-by";
 import { emailAddress, fieldErrors, customerDetails, personName, phoneNumber } from "@/lib/validation";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
 import { createManageToken, createReference } from "@/server/booking/identifiers";
@@ -127,5 +128,15 @@ describe("courriels", () => {
       previousStartsAt: new Date("2027-01-08T14:30:00Z"),
     });
     expect(text).toContain("vendredi 8 janvier 2027 à 15:30");
+  });
+});
+
+describe("regroupement", () => {
+  it("garde l'ordre d'arrivée des groupes et de leurs éléments", () => {
+    const groups = groupBy([3, 1, 5, 2], (value) => (value % 2 === 0 ? "pair" : "impair"));
+    expect([...groups]).toEqual([
+      ["impair", [3, 1, 5]],
+      ["pair", [2]],
+    ]);
   });
 });
