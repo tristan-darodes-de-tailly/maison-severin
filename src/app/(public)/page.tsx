@@ -17,7 +17,7 @@ export default async function HomePage() {
           Une bonne coupe,
           <br />à l’heure dite.
         </h1>
-        <div className="mt-7 grid gap-8 md:mt-8 md:grid-cols-[minmax(0,34rem)_auto] md:items-end md:justify-between">
+        <div className="mt-7 grid gap-8 md:mt-8 lg:grid-cols-[minmax(0,34rem)_auto] lg:items-end lg:justify-between">
           <p className="text-lg text-soft md:text-xl">
             Coiffeur et barbier à {salon.address}. Choisissez votre coiffeur et votre créneau,
             on s’occupe du reste.

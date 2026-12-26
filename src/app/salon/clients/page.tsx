@@ -85,7 +85,7 @@ async function Customers({ searchParams }: PageProps<"/salon/clients">) {
         <div className="overflow-hidden rounded-lg bg-paper ring-1 ring-line">
           <table className="w-full text-left">
             <caption className="sr-only">Clients du salon</caption>
-            <thead className="max-md:sr-only">
+            <thead className="max-lg:sr-only">
               <tr className="border-b border-line-strong text-sm text-muted *:py-2.5 *:font-medium">
                 <th scope="col" className="pl-5">
                   Client
@@ -107,9 +107,9 @@ async function Customers({ searchParams }: PageProps<"/salon/clients">) {
               {list.rows.map((customer) => (
                 <tr
                   key={customer.id}
-                  className="relative border-b border-line last:border-b-0 hover:bg-canvas max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-4 max-md:px-4 max-md:py-3 md:h-14 *:tabular-nums"
+                  className="relative border-b border-line last:border-b-0 hover:bg-canvas max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:gap-x-4 max-lg:px-4 max-lg:py-3 lg:h-14 *:tabular-nums"
                 >
-                  <th scope="row" className="font-semibold md:pl-5">
+                  <th scope="row" className="font-semibold lg:pl-5">
                     <Link
                       href={`/salon/clients/${customer.id}`}
                       className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink"
@@ -124,21 +124,21 @@ async function Customers({ searchParams }: PageProps<"/salon/clients">) {
                       />
                     )}
                   </th>
-                  <td className="text-soft max-md:col-start-1 max-md:row-start-2 max-md:text-sm">
+                  <td className="text-soft max-lg:col-start-1 max-lg:row-start-2 max-lg:text-sm">
                     {customer.phone ? formatPhone(customer.phone) : <Missing />}
                   </td>
-                  <td className="max-md:hidden">
+                  <td className="max-lg:hidden">
                     {customer.lastVisit ? formatShortDate(customer.lastVisit) : <Missing />}
                   </td>
-                  <td className="max-md:hidden">
+                  <td className="max-lg:hidden">
                     {customer.nextVisit ? formatShortDate(customer.nextVisit) : <Missing />}
                   </td>
-                  <td className="text-right max-md:text-sm max-md:text-muted md:last:pr-5">
+                  <td className="text-right max-lg:text-sm max-lg:text-muted lg:last:pr-5">
                     {customer.visits}
-                    <span className="md:sr-only"> visite{customer.visits > 1 && "s"}</span>
+                    <span className="lg:sr-only"> visite{customer.visits > 1 && "s"}</span>
                   </td>
                   {isOwner && (
-                    <td className="text-right max-md:text-sm md:pr-5">{formatPrice(customer.spentCents)}</td>
+                    <td className="text-right max-lg:text-sm lg:pr-5">{formatPrice(customer.spentCents)}</td>
                   )}
                 </tr>
               ))}
@@ -173,7 +173,7 @@ function CustomersFallback() {
         {Array.from({ length: 10 }, (_, row) => (
           <div key={row} className="flex h-14 items-center gap-8 px-5">
             <Skeleton className="h-5 w-44" />
-            <Skeleton className="h-5 w-32 max-md:hidden" />
+            <Skeleton className="h-5 w-32 max-lg:hidden" />
             <Skeleton className="ml-auto h-5 w-16" />
           </div>
         ))}
