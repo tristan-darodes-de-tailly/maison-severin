@@ -1,0 +1,67 @@
+/** Schémas zod partagés par les formulaires, les actions et les services. */
+import { z } from "zod";
+import { isLocalDate } from "./time";
+
+export const personName = z
+  .string()
+  .trim()
+  .min(1, "Ce champ est obligatoire.")
+  .max(80, "80 caractères au maximum.")
+  .regex(/^[\p{L}\p{M}'’ .-]+$/u, "Utilisez des lettres, des espaces, des tirets ou des apostrophes.");
+
+export const emailAddress = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, "Cette adresse est trop longue.")
+  .pipe(z.email("Indiquez une adresse complète, comme nom@domaine.fr."));
+
+/** Numéro français ramené à dix chiffres, ou numéro étranger en `+…`. */
+export const phoneNumber = z
+  .string()
+  .trim()
+  .transform((value) => value.replace(/[\s.\-()]/g, "").replace(/^(\+|00)33(0)?/, "0"))
+  .pipe(
+    z
+      .string()
+      .regex(/^(0[1-9]\d{8}|\+[1-9]\d{6,14})$/, "Indiquez un numéro à dix chiffres, comme 06 12 34 56 78."),
+  );
+
+export const password = z
+  .string()
+  .min(10, "10 caractères au minimum.")
+  .max(200, "200 caractères au maximum.");
+
+export const localDate = z.string().refine(isLocalDate, "Date invalide.");
+
+export const customerDetails = z.object({
+  firstName: personName,
+  lastName: personName,
+  email: emailAddress,
+  phone: phoneNumber,
+});
+export type CustomerDetails = z.infer<typeof customerDetails>;
+
+/** Une fiche créée au téléphone peut n'avoir que le nom et un moyen de contact. */
+export const customerDetailsByPhone = customerDetails.extend({
+  email: emailAddress.nullable(),
+  phone: phoneNumber.nullable(),
+});
+
+export const serviceSelection = z
+  .array(z.uuid())
+  .min(1, "Choisissez au moins une prestation.")
+  .max(6, "Six prestations au maximum par rendez-vous.")
+  .refine((ids) => new Set(ids).size === ids.length, "Une prestation est choisie deux fois.");
+
+export const customerNote = z.string().trim().max(500, "500 caractères au maximum.").default("");
+
+/** Premier message d'erreur de chaque champ, prêt à afficher. */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const field = issue.path.join(".") || "form";
+    errors[field] ??= issue.message;
+  }
+  return errors;
+}

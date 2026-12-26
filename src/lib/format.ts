@@ -1,0 +1,75 @@
+import { SALON_TIME_ZONE, type LocalDate } from "./time";
+
+const euros = new Intl.NumberFormat("fr-FR", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+  trailingZeroDisplay: "stripIfInteger",
+});
+
+/** 3250 → « 32,50 € » ; 3200 → « 32 € ». */
+export function formatPrice(cents: number): string {
+  return euros.format(cents / 100);
+}
+
+/** 90 → « 1 h 30 » ; 45 → « 45 min ». */
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${String(rest).padStart(2, "0")}`;
+}
+
+/** 570 → « 9 h 30 » ; 540 → « 9 h ». */
+export function formatMinuteOfDay(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${String(rest).padStart(2, "0")}`;
+}
+
+function formatter(options: Intl.DateTimeFormatOptions) {
+  const format = new Intl.DateTimeFormat("fr-FR", { timeZone: SALON_TIME_ZONE, ...options });
+  return (instant: Date | string | number) => format.format(new Date(instant));
+}
+
+/** « 14:30 », à l'heure du salon. */
+export const formatTime = formatter({ hour: "2-digit", minute: "2-digit" });
+/** « mardi 12 janvier 2027 » */
+export const formatLongDate = formatter({
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+/** « mardi 12 janvier » */
+export const formatDay = formatter({ weekday: "long", day: "numeric", month: "long" });
+/** « 12/01/2027 » */
+export const formatShortDate = formatter({ day: "2-digit", month: "2-digit", year: "numeric" });
+
+const calendarDay = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "UTC",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+/** Même rendu que `formatDay`, pour une date de calendrier sans heure. */
+export function formatLocalDate(date: LocalDate): string {
+  return calendarDay.format(new Date(`${date}T00:00:00Z`));
+}
+
+const WEEKDAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+
+export function weekdayName(weekday: number): string {
+  return WEEKDAYS[weekday - 1];
+}
+
+/** « 0465710017 » → « 04 65 71 00 17 ». Un numéro étranger est rendu tel quel. */
+export function formatPhone(phone: string): string {
+  return /^0\d{9}$/.test(phone) ? phone.replace(/(\d{2})(?=\d)/g, "$1 ") : phone;
+}
+
+export function capitalize(text: string): string {
+  return text.charAt(0).toLocaleUpperCase("fr-FR") + text.slice(1);
+}
