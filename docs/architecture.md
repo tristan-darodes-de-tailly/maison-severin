@@ -141,6 +141,10 @@ Graphiques : une teinte par série, valeurs écrites, et un tableau équivalent 
 - Un coiffeur voit tout l'agenda et peut y prendre, déplacer, annuler et pointer. Il ne bloque que sa colonne, et ne voit ni les chiffres ni le total dépensé d'un client.
 - `tests/integration/salon-access.test.ts` appelle chaque action exportée comme inconnu, client et coiffeur. Une action ajoutée sans entrée dans `validInputs` fait échouer le test.
 - Avant une réservation en ligne, appeler `consumeRateLimit(db(), RATE_LIMITS.booking, await clientAddress())`.
+- Un coiffeur désactivé perd son accès : `isAccessCut` est vérifié à chaque lecture de session et à la connexion, après le mot de passe. Le gérant n'est jamais enfermé dehors.
+- En ligne, un même client n'a qu'un rendez-vous à la fois (`already_booked`) ; le salon, lui, peut en prendre deux pour une même fiche.
+- `APP_URL` est obligatoire, en `https` hors du poste local : le cookie de session « secure » en dépend.
+- `next.config.ts` pose la politique de sécurité du contenu. Une ressource d'un autre domaine y serait bloquée : l'y déclarer.
 - Une inscription ne reprend pas les rendez-vous pris auparavant sans compte avec la même adresse, puisque celle-ci n'est pas vérifiée.
 
 ## Cache et rendu

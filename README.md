@@ -2,6 +2,16 @@
 
 Application de prise de rendez-vous pour un salon de coiffure et barbier. Les clients réservent en ligne, l'équipe suit son agenda. Le salon est fictif : c'est un projet de démonstration.
 
+![Accueil : disponibilités du jour, coiffeur par coiffeur](docs/captures/accueil.webp)
+
+| Réserver | Confirmation | Agenda au téléphone |
+| --- | --- | --- |
+| ![Choix du jour et de l'heure](docs/captures/reserver.webp) | ![Rendez-vous confirmé](docs/captures/confirmation.webp) | ![Agenda du jour en liste](docs/captures/agenda-telephone.webp) |
+
+![Agenda de l'équipe, une colonne par coiffeur](docs/captures/agenda.webp)
+
+![Tableau de bord du gérant](docs/captures/tableau-de-bord.webp)
+
 ## Ce que fait la face client
 
 - Réservation en quatre étapes, sans compte obligatoire : prestations, coiffeur ou « sans préférence », horaire, coordonnées.
@@ -15,6 +25,7 @@ Application de prise de rendez-vous pour un salon de coiffure et barbier. Les cl
 - Agenda par jour ou par semaine : glisser-déposer, prise de rendez-vous au téléphone, pointage, blocage d'une plage. Une liste prend le relais sur téléphone.
 - Tableau de bord du gérant : chiffre d'affaires, remplissage, nouveaux clients, rendez-vous non honorés.
 - Fichier client avec recherche, historique et notes.
+- Équipe : ajout d'un coiffeur avec son accès, mot de passe renouvelable, accès coupé dès qu'il est désactivé.
 - Prestations, horaires, congés et réglages modifiables. Avant de toucher à des rendez-vous déjà pris, l'application les liste et demande confirmation.
 - Deux rôles : le coiffeur travaille dans l'agenda, seul le gérant voit les chiffres et modifie les réglages.
 
@@ -60,6 +71,39 @@ La page `/connexion` propose trois accès en un clic. Tous les comptes ont le mo
 | `npm run db:reset` | supprime le schéma, puis migre et peuple |
 | `npm run screens` | captures d'écran dans `.screens/`, application lancée |
 | `npm run icons` | régénère les icônes PNG depuis l'emblème |
+
+## Mettre en ligne
+
+Exemple avec Vercel et une base PostgreSQL gérée (Neon, Supabase…). Tout hébergeur Node.js convient.
+
+1. **Base.** Créer une base PostgreSQL 17 dont le rôle peut installer les extensions `btree_gist` et `unaccent`. Une adresse de pooler en mode transaction convient.
+2. **Variables d'environnement**, à déclarer chez l'hébergeur :
+
+   | Variable | Valeur |
+   | --- | --- |
+   | `DATABASE_URL` | adresse de la base, avec `?sslmode=require` si l'hébergeur l'exige |
+   | `APP_URL` | adresse publique en `https` : elle sert aux liens des courriels et au cookie de session |
+   | `DEMO_MODE` | `true` pour la démonstration |
+   | `CRON_SECRET` | secret d'au moins 24 caractères, par exemple `openssl rand -hex 24` |
+
+3. **Migrations et données**, depuis un poste local, **avant le premier build**, qui lit la base pour prérendre l'accueil :
+
+   ```bash
+   export DATABASE_URL='postgres://…' APP_URL='https://…' DEMO_MODE=true
+   npm run db:migrate
+   npm run db:seed        # efface tout : première mise en ligne seulement
+   ```
+
+   Rejouer `npm run db:migrate` avant chaque déploiement qui contient une nouvelle migration.
+4. **Déployer.** `vercel.json` fixe la région (Paris, à rapprocher de celle de la base) et la remise à zéro nocturne : chaque nuit à 3 h UTC, Vercel appelle `/api/demo/reinitialiser` avec `CRON_SECRET`. Ailleurs, une tâche planifiée fait de même :
+
+   ```bash
+   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://…/api/demo/reinitialiser
+   ```
+
+La limitation de débit identifie un visiteur par l'en-tête `x-real-ip`, sinon `x-forwarded-for`. Vercel les écrit lui-même ; derrière un autre serveur frontal, vérifier qu'il écrase les valeurs envoyées par le navigateur.
+
+Sans `DEMO_MODE`, les accès en un clic, le bandeau et la remise à zéro disparaissent, et le premier compte gérant reste à créer dans la base. Les courriels, eux, restent rédigés sans être envoyés : il faudrait brancher un service d'envoi sur la table `emails`.
 
 ## Deux garanties
 
