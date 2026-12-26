@@ -46,3 +46,19 @@ next-env.d.ts
 
 # tests de bout en bout
 /.playwright/
+
+# rapports de test
+/test-results/
+/playwright-report/
+
+# vidéos locales
+/.videos/
+
+# journaux
+*.log
+
+# système et éditeurs
+Thumbs.db
+.idea/
+.vscode/
+*.swp
