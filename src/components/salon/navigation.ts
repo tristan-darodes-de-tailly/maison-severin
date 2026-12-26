@@ -20,7 +20,7 @@ export interface SalonLink {
 
 /** Ordre du menu. Les premiers liens occupent la barre basse sur téléphone. */
 const LINKS: SalonLink[] = [
-  { href: "/salon", label: "Activité", icon: ChartNoAxesColumn, ownerOnly: true },
+  { href: "/salon", label: "Activité", icon: ChartNoAxesColumn, ownerOnly: false },
   { href: "/salon/agenda", label: "Agenda", icon: CalendarDays, ownerOnly: false },
   { href: "/salon/clients", label: "Clients", icon: Users, ownerOnly: false },
   { href: "/salon/courriels", label: "Courriels", icon: Mail, ownerOnly: false },
