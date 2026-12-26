@@ -6,6 +6,9 @@ import { env } from "@/lib/env";
 import { seedDemo } from "@/server/demo/seed";
 import { CACHE_TAGS } from "@/server/salon/public-data";
 
+/** Le peuplement prend quelques secondes, davantage si la base est lointaine. */
+export const maxDuration = 60;
+
 function isAuthorized(request: NextRequest, secret: string): boolean {
   const digest = (value: string) => createHash("sha256").update(value).digest();
   const received = request.headers.get("authorization") ?? "";
