@@ -33,11 +33,11 @@ export async function getCatalogue() {
   cacheLife("hours");
 
   const categories = await db().query.serviceCategories.findMany({
-    orderBy: asc(serviceCategories.position),
+    orderBy: [asc(serviceCategories.position), asc(serviceCategories.name)],
     with: {
       services: {
         where: eq(services.active, true),
-        orderBy: asc(services.position),
+        orderBy: [asc(services.position), asc(services.name)],
         columns: {
           id: true,
           slug: true,

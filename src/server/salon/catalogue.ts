@@ -19,8 +19,8 @@ const unknownCategory = () => new SalonError("Cette catégorie est introuvable."
 export async function getFullCatalogue(database: Executor) {
   const [categories, usage, skills] = await Promise.all([
     database.query.serviceCategories.findMany({
-      orderBy: asc(serviceCategories.position),
-      with: { services: { orderBy: asc(services.position) } },
+      orderBy: [asc(serviceCategories.position), asc(serviceCategories.name)],
+      with: { services: { orderBy: [asc(services.position), asc(services.name)] } },
     }),
     database
       .select({ serviceId: appointmentLines.serviceId, bookings: count() })
@@ -227,7 +227,7 @@ export function moveCategory(
     const all = await transaction
       .select({ id: serviceCategories.id })
       .from(serviceCategories)
-      .orderBy(asc(serviceCategories.position));
+      .orderBy(asc(serviceCategories.position), asc(serviceCategories.name));
     for (const [position, next] of reorder(all.map((row) => row.id), id, direction).entries()) {
       await transaction
         .update(serviceCategories)
