@@ -236,14 +236,14 @@ function RulesForm({ rules }: { rules: BookingRulesInput }) {
         error={errors.horizonDays}
       />
       <SelectField
-        label="Délai minimal avant un rendez-vous"
+        label="Réservation en ligne jusqu’à"
         name="minNoticeMinutes"
         defaultValue={rules.minNoticeMinutes}
         error={errors.minNoticeMinutes}
       >
         {withCurrent(NOTICES, rules.minNoticeMinutes).map((minutes) => (
           <option key={minutes} value={minutes}>
-            {minutes === 0 ? "Aucun" : formatDelay(minutes)}
+            {minutes === 0 ? "La dernière minute" : `${formatDelay(minutes)} avant`}
           </option>
         ))}
       </SelectField>

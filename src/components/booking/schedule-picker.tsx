@@ -300,7 +300,7 @@ function TimeGrid({
         {capitalize(formatLocalDate(day.date))}
       </legend>
       {isElsewhere() && (
-        <p className="clear-both text-sm text-muted">Heures de Lyon, au fuseau de Paris.</p>
+        <p className="clear-both text-sm text-muted">Horaires donnés à l’heure de Paris.</p>
       )}
       {splitDay(day.times).map((part) => (
         <div key={part.name} role="group" aria-label={part.name} className="clear-both pt-3">
